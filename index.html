@@ -1,0 +1,103 @@
+<p>Trợ L&yacute; Sinh Vi&ecirc;n UEH - DSA<!-- Tailwind CSS --><!-- Google Fonts: Inter & JetBrains Mono --><!-- Marked.js for Markdown parsing --><!-- Highlight.js for Code Syntax Highlighting --><!-- PDF.js & Mammoth.js for extracting text from PDF & DOCX documents --><!-- Firebase Compat SDK (Works seamlessly on file://, Live Server, and GitHub Pages) --><!-- Lucide Icons --><!-- Header (Sticky Top so page scrolls freely) --></p>
+
+<div class="absolute bg-gradient-to-r from-ueh-teal h-[3px] left-0 right-0 to-ueh-tealLight top-0 ueh-gradient-animate via-ueh-orange">&nbsp;</div>
+
+<div class="flex gap-3 items-center">
+<div class="bg-gradient-to-tr cursor-pointer flex from-ueh-teal h-10 items-center justify-center rounded-2xl select-none text-white to-ueh-orange transition-all ueh-gradient-animate ueh-logo-pulse via-ueh-tealLight w-10" id="headerLogoBg" title="Nhấp đúp để mở khu vực Quản trị (Admin)">&nbsp;</div>
+
+<div>
+<h1>Trợ L&yacute; Sinh Vi&ecirc;n UEH Sinh vi&ecirc;n UEH</h1>
+
+<p>Tra cứu th&ocirc;ng tin &amp; Hỗ trợ sinh vi&ecirc;n UEH</p>
+</div>
+</div>
+
+<div class="flex gap-1.5 items-center sm:gap-2"><!-- Admin Entry Button -->Admin<!-- Manager Config Button (Only visible when Admin is unlocked) -->Cấu h&igrave;nh dữ liệu<!-- Switch to Student View Button (Only visible when Admin is unlocked) -->Xem trang SV<!-- Lock Admin Session Button (Only visible when Admin is unlocked) -->Kh&oacute;a Admin<!-- End Session Button (Requires confirmation before resetting) -->Kết th&uacute;c<!-- Theme Toggle Button --></div>
+<!-- Student Pinned Announcement Banner -->
+
+<div class="bg-gradient-to-r border-b border-ueh-orange/30 dark:border-ueh-orange/40 from-ueh-teal/15 hidden px-4 py-2.5 shrink-0 sm:px-6 to-ueh-teal/15 ueh-gradient-animate via-ueh-orange/15 z-20" id="studentAnnouncementBanner">
+<div class="dark:text-orange-100 flex gap-2.5 items-start max-w-3xl mx-auto sm:items-center sm:text-sm text-ueh-tealDark text-xs">UEH DSA
+<p>&nbsp;</p>
+</div>
+</div>
+<!-- Main Chat Container (Natural full-page & container scroll) -->
+
+<div class="max-w-3xl mx-auto space-y-6" id="messagesList"><!-- Welcome Screen -->
+<div class="message-animate py-6 sm:py-10 space-y-6 text-center" id="welcomeScreen">
+<div class="h-20 mx-auto relative w-20">
+<div class="absolute bg-gradient-to-tr from-ueh-teal inset-0 opacity-40 rounded-3xl to-ueh-orange ueh-ripple-ring">&nbsp;</div>
+
+<div class="bg-gradient-to-br from-ueh-teal h-20 p-0.5 relative rounded-3xl shadow-ueh-teal/25 shadow-xl to-ueh-orange ueh-gradient-animate via-ueh-tealLight w-20">
+<div class="bg-white dark:bg-slate-900 flex h-full items-center justify-center rounded-[22px] w-full">&nbsp;</div>
+</div>
+</div>
+
+<div class="max-w-xl mx-auto space-y-2">
+<h2>Trợ l&yacute; Sinh vi&ecirc;n UEH - DSA</h2>
+
+<p>Tra cứu nhanh c&aacute;c quy định, thủ tục v&agrave; th&ocirc;ng tin hỗ trợ ch&iacute;nh thức từ Ph&ograve;ng Chăm s&oacute;c v&agrave; Hỗ trợ người học (DSA) - Đại học Kinh tế TP. Hồ Ch&iacute; Minh (UEH).</p>
+</div>
+<!-- Suggested Prompts Grid -->
+
+<div class="gap-3 grid grid-cols-1 max-w-2xl mx-auto pt-2 sm:grid-cols-2 text-left" id="quickPromptsGrid">&nbsp;</div>
+</div>
+</div>
+<!-- Admin Passcode Authentication Modal -->
+
+<div class="backdrop-blur-sm bg-slate-950/60 fixed hidden inset-0 items-center justify-center p-4 z-50" id="passcodeModal">
+<div class="bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800 max-w-sm p-6 rounded-2xl shadow-2xl space-y-4 w-full">
+<div class="flex gap-3 items-center">
+<div class="bg-indigo-100 dark:bg-indigo-500/20 dark:text-indigo-400 flex h-11 items-center justify-center rounded-2xl shrink-0 text-indigo-600 w-11">&nbsp;</div>
+
+<div>
+<h3>X&aacute;c thực Quản trị (Admin)</h3>
+
+<p>Nhập mật m&atilde; để thiết lập dữ liệu cho Sinh vi&ecirc;n</p>
+</div>
+</div>
+
+<div class="space-y-3" id="passcodeForm">
+<div>Mật m&atilde; truy cập
+<div class="relative"><input type="password" /></div>
+
+<p>Mật m&atilde; kh&ocirc;ng ch&iacute;nh x&aacute;c. Vui l&ograve;ng thử lại!</p>
+</div>
+
+<div class="flex gap-2 justify-end pt-2">HủyMở kh&oacute;a</div>
+</div>
+</div>
+</div>
+<!-- Admin Configuration Modal -->
+
+<div class="backdrop-blur-sm bg-slate-950/60 fixed hidden inset-0 items-center justify-center p-3 sm:p-4 z-50" id="managerConfigModal">
+<div class="bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800 flex flex-col max-h-[92vh] max-w-3xl overflow-hidden rounded-2xl shadow-2xl w-full"><!-- Modal Header -->
+<div class="bg-indigo-50/50 border-b border-slate-200 dark:bg-indigo-950/20 dark:border-slate-800 flex items-center justify-between px-5 py-4 shrink-0">
+<div class="flex gap-3 items-center">
+<div class="bg-indigo-600 flex h-10 items-center justify-center rounded-xl text-white w-10">&nbsp;</div>
+
+<div>
+<h3>Bảng điều khiển Quản trị (Admin)</h3>
+
+<p>Thiết lập kịch bản c&oacute; sẵn, t&agrave;i liệu &amp; Gemini AI cho tất cả Sinh vi&ecirc;n</p>
+</div>
+</div>
+</div>
+<!-- Modal Body (Scrollable) -->
+
+<div class="flex-1 overflow-y-auto p-5 space-y-6" id="managerConfigForm"><!-- Section 1: Basic Student Branding -->
+<div class="space-y-3">
+<h4>1. Th&ocirc;ng tin ch&agrave;o mừng ph&iacute;a Sinh vi&ecirc;n</h4>
+
+<div class="gap-4 grid grid-cols-1 sm:grid-cols-2">
+<div>Ti&ecirc;u đề ch&iacute;nh <input type="text" /></div>
+
+<div>D&ograve;ng trạng th&aacute;i phụ <input type="text" /></div>
+</div>
+
+<div>Lời ch&agrave;o giới thiệu cho Sinh vi&ecirc;n<textarea rows="2"></textarea></div>
+</div>
+</div>
+</div>
+</div>
+
+
