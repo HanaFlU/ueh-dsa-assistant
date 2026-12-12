@@ -1,103 +1,1876 @@
-<p>Trợ L&yacute; Sinh Vi&ecirc;n UEH - DSA<!-- Tailwind CSS --><!-- Google Fonts: Inter & JetBrains Mono --><!-- Marked.js for Markdown parsing --><!-- Highlight.js for Code Syntax Highlighting --><!-- PDF.js & Mammoth.js for extracting text from PDF & DOCX documents --><!-- Firebase Compat SDK (Works seamlessly on file://, Live Server, and GitHub Pages) --><!-- Lucide Icons --><!-- Header (Sticky Top so page scrolls freely) --></p>
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatAI UEH - Quản lý & Sinh viên</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Highlight.js for Code Syntax Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <!-- PDF.js & Mammoth.js for extracting text from PDF & DOCX documents -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 
-<div class="absolute bg-gradient-to-r from-ueh-teal h-[3px] left-0 right-0 to-ueh-tealLight top-0 ueh-gradient-animate via-ueh-orange">&nbsp;</div>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        ueh: {
+                            teal: '#005F6B',
+                            tealLight: '#008190',
+                            tealDark: '#00424B',
+                            orange: '#F36F21',
+                            orangeLight: '#FF8A42',
+                            orangeDark: '#D9580C',
+                        },
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
 
-<div class="flex gap-3 items-center">
-<div class="bg-gradient-to-tr cursor-pointer flex from-ueh-teal h-10 items-center justify-center rounded-2xl select-none text-white to-ueh-orange transition-all ueh-gradient-animate ueh-logo-pulse via-ueh-tealLight w-10" id="headerLogoBg" title="Nhấp đúp để mở khu vực Quản trị (Admin)">&nbsp;</div>
+    <style>
+        /* UEH Brand Ambient Background & Animations */
+        .ueh-ambient-bg {
+            background-image:
+                radial-gradient(at 0% 0%, rgba(0, 95, 107, 0.09) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(243, 111, 33, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(0, 129, 144, 0.07) 0px, transparent 50%);
+        }
+        .dark .ueh-ambient-bg {
+            background-image:
+                radial-gradient(at 0% 0%, rgba(0, 129, 144, 0.18) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(243, 111, 33, 0.13) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(0, 95, 107, 0.14) 0px, transparent 50%);
+        }
 
-<div>
-<h1>Trợ L&yacute; Sinh Vi&ecirc;n UEH Sinh vi&ecirc;n UEH</h1>
+        @keyframes uehGradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .ueh-gradient-animate {
+            background-size: 200% 200%;
+            animation: uehGradientFlow 6s ease infinite;
+        }
 
-<p>Tra cứu th&ocirc;ng tin &amp; Hỗ trợ sinh vi&ecirc;n UEH</p>
-</div>
-</div>
+        @keyframes uehPulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(243, 111, 33, 0.35), 0 10px 25px -5px rgba(0, 95, 107, 0.35); }
+            50% { box-shadow: 0 0 0 8px rgba(243, 111, 33, 0), 0 14px 30px -5px rgba(0, 129, 144, 0.5); }
+        }
+        .ueh-logo-pulse {
+            animation: uehPulseGlow 3.2s infinite ease-in-out;
+        }
 
-<div class="flex gap-1.5 items-center sm:gap-2"><!-- Admin Entry Button -->Admin<!-- Manager Config Button (Only visible when Admin is unlocked) -->Cấu h&igrave;nh dữ liệu<!-- Switch to Student View Button (Only visible when Admin is unlocked) -->Xem trang SV<!-- Lock Admin Session Button (Only visible when Admin is unlocked) -->Kh&oacute;a Admin<!-- End Session Button (Requires confirmation before resetting) -->Kết th&uacute;c<!-- Theme Toggle Button --></div>
-<!-- Student Pinned Announcement Banner -->
+        @keyframes shimmerSweep {
+            0% { transform: translateX(-120%) skewX(-20deg); }
+            100% { transform: translateX(220%) skewX(-20deg); }
+        }
+        .ueh-btn-shimmer {
+            position: relative;
+            overflow: hidden;
+        }
+        .ueh-btn-shimmer::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+            transform: translateX(-120%) skewX(-20deg);
+            transition: none;
+        }
+        .ueh-btn-shimmer:hover::after {
+            animation: shimmerSweep 0.85s ease-out;
+        }
 
-<div class="bg-gradient-to-r border-b border-ueh-orange/30 dark:border-ueh-orange/40 from-ueh-teal/15 hidden px-4 py-2.5 shrink-0 sm:px-6 to-ueh-teal/15 ueh-gradient-animate via-ueh-orange/15 z-20" id="studentAnnouncementBanner">
-<div class="dark:text-orange-100 flex gap-2.5 items-start max-w-3xl mx-auto sm:items-center sm:text-sm text-ueh-tealDark text-xs">UEH DSA
-<p>&nbsp;</p>
-</div>
-</div>
-<!-- Main Chat Container (Natural full-page & container scroll) -->
+        @keyframes rippleExpand {
+            0% { transform: scale(0.8); opacity: 0.7; }
+            100% { transform: scale(2.4); opacity: 0; }
+        }
+        .ueh-ripple-ring {
+            animation: rippleExpand 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+        }
 
-<div class="max-w-3xl mx-auto space-y-6" id="messagesList"><!-- Welcome Screen -->
-<div class="message-animate py-6 sm:py-10 space-y-6 text-center" id="welcomeScreen">
-<div class="h-20 mx-auto relative w-20">
-<div class="absolute bg-gradient-to-tr from-ueh-teal inset-0 opacity-40 rounded-3xl to-ueh-orange ueh-ripple-ring">&nbsp;</div>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.6);
+        }
 
-<div class="bg-gradient-to-br from-ueh-teal h-20 p-0.5 relative rounded-3xl shadow-ueh-teal/25 shadow-xl to-ueh-orange ueh-gradient-animate via-ueh-tealLight w-20">
-<div class="bg-white dark:bg-slate-900 flex h-full items-center justify-center rounded-[22px] w-full">&nbsp;</div>
-</div>
-</div>
+        /* Markdown Content Styling */
+        .markdown-body p {
+            margin-bottom: 0.75rem;
+            line-height: 1.6;
+        }
+        .markdown-body p:last-child {
+            margin-bottom: 0;
+        }
+        .markdown-body ul {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .markdown-body ol {
+            list-style-type: decimal;
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .markdown-body li {
+            margin-bottom: 0.25rem;
+        }
+        .markdown-body strong {
+            font-weight: 600;
+        }
+        .markdown-body h1, .markdown-body h2, .markdown-body h3 {
+            font-weight: 700;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        .markdown-body h1 { font-size: 1.25rem; }
+        .markdown-body h2 { font-size: 1.125rem; }
+        .markdown-body h3 { font-size: 1rem; }
+        .markdown-body code:not(pre code) {
+            background-color: rgba(156, 163, 175, 0.2);
+            padding: 0.15rem 0.35rem;
+            border-radius: 0.375rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875em;
+        }
+        .markdown-body blockquote {
+            border-left: 4px solid #F36F21;
+            padding-left: 1rem;
+            font-style: italic;
+            opacity: 0.85;
+            margin-bottom: 0.75rem;
+        }
 
-<div class="max-w-xl mx-auto space-y-2">
-<h2>Trợ l&yacute; Sinh vi&ecirc;n UEH - DSA</h2>
+        /* Code Block Container */
+        .code-block-wrapper {
+            margin: 0.75rem 0;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            background-color: #0d1117;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .code-block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            background-color: #161b22;
+            color: #8b949e;
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .code-block-wrapper pre {
+            margin: 0;
+            padding: 1rem;
+            overflow-x: auto;
+            font-size: 0.875rem;
+        }
 
-<p>Tra cứu nhanh c&aacute;c quy định, thủ tục v&agrave; th&ocirc;ng tin hỗ trợ ch&iacute;nh thức từ Ph&ograve;ng Chăm s&oacute;c v&agrave; Hỗ trợ người học (DSA) - Đại học Kinh tế TP. Hồ Ch&iacute; Minh (UEH).</p>
-</div>
-<!-- Suggested Prompts Grid -->
+        /* Typing Indicator Dots Animation */
+        .typing-dot {
+            animation: typingBounce 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
 
-<div class="gap-3 grid grid-cols-1 max-w-2xl mx-auto pt-2 sm:grid-cols-2 text-left" id="quickPromptsGrid">&nbsp;</div>
-</div>
-</div>
-<!-- Admin Passcode Authentication Modal -->
+        /* Smooth Fade In */
+        @keyframes fadeInSlideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .message-animate {
+            animation: fadeInSlideUp 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="ueh-ambient-bg bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-500 h-screen flex flex-col overflow-hidden">
 
-<div class="backdrop-blur-sm bg-slate-950/60 fixed hidden inset-0 items-center justify-center p-4 z-50" id="passcodeModal">
-<div class="bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800 max-w-sm p-6 rounded-2xl shadow-2xl space-y-4 w-full">
-<div class="flex gap-3 items-center">
-<div class="bg-indigo-100 dark:bg-indigo-500/20 dark:text-indigo-400 flex h-11 items-center justify-center rounded-2xl shrink-0 text-indigo-600 w-11">&nbsp;</div>
+    <!-- Header -->
+    <header class="bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-ueh-teal/15 dark:border-ueh-tealLight/20 px-3 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-2 z-20 shrink-0 relative">
+        <!-- Top UEH Brand Accent Bar -->
+        <div id="uehTopAccentBar" class="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-ueh-teal via-ueh-orange to-ueh-tealLight ueh-gradient-animate"></div>
 
-<div>
-<h3>X&aacute;c thực Quản trị (Admin)</h3>
+        <div class="flex items-center gap-3">
+            <div id="headerLogoBg" class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-ueh-teal via-ueh-tealLight to-ueh-orange ueh-gradient-animate ueh-logo-pulse flex items-center justify-center text-white transition-all">
+                <i data-lucide="graduation-cap" id="headerLogoIcon" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight flex items-center gap-2">
+                    <span id="headerTitle" class="text-ueh-teal dark:text-teal-300">Trợ Lý Sinh Viên UEH</span>
+                    <span id="roleBadge" class="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full bg-ueh-orange/15 text-ueh-orange dark:bg-ueh-orange/25 dark:text-orange-300 border border-ueh-orange/30">Sinh viên UEH</span>
+                </h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                    <span id="statusDot" class="w-2 h-2 rounded-full bg-ueh-orange inline-block animate-pulse"></span>
+                    <span id="headerSubtitle">Hỗ trợ học tập & giải đáp</span>
+                </p>
+            </div>
+        </div>
 
-<p>Nhập mật m&atilde; để thiết lập dữ liệu cho Sinh vi&ecirc;n</p>
-</div>
-</div>
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <!-- Role Switcher -->
+            <div class="flex items-center bg-slate-100/90 dark:bg-slate-800/90 p-1 rounded-xl border border-ueh-teal/20 dark:border-slate-700/80">
+                <button type="button" id="roleStudentBtn" onclick="requestSwitchRole('student')" class="ueh-btn-shimmer px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-300 flex items-center gap-1.5 bg-gradient-to-r from-ueh-teal to-ueh-tealLight text-white shadow-sm">
+                    <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+                    <span>Sinh viên</span>
+                </button>
+                <button type="button" id="roleManagerBtn" onclick="requestSwitchRole('manager')" class="ueh-btn-shimmer px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-300 flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-ueh-orange dark:hover:text-orange-300">
+                    <i data-lucide="lock" id="managerLockIcon" class="w-3.5 h-3.5"></i>
+                    <span>Quản lý</span>
+                </button>
+            </div>
 
-<div class="space-y-3" id="passcodeForm">
-<div>Mật m&atilde; truy cập
-<div class="relative"><input type="password" /></div>
+            <!-- Manager Config Button (Only visible when Manager is unlocked) -->
+            <button type="button" id="openConfigBtn" onclick="openManagerConfigModal()" class="ueh-btn-shimmer hidden p-2 sm:px-3 sm:py-2 rounded-xl bg-gradient-to-r from-ueh-orange to-ueh-orangeLight hover:from-ueh-orangeDark hover:to-ueh-orange text-white shadow-sm shadow-ueh-orange/30 transition-all items-center gap-1.5 text-xs font-semibold" title="Cấu hình hiển thị Sinh viên">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                <span class="hidden md:inline">Cấu hình SV</span>
+            </button>
 
-<p>Mật m&atilde; kh&ocirc;ng ch&iacute;nh x&aacute;c. Vui l&ograve;ng thử lại!</p>
-</div>
+            <!-- Manager Lock/Logout Button (Only visible when Manager is unlocked) -->
+            <button type="button" id="lockManagerBtn" onclick="lockManagerSession()" class="hidden p-2 sm:px-2.5 sm:py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/30 transition-all items-center gap-1.5 text-xs font-semibold" title="Khóa quyền Quản lý">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                <span class="hidden lg:inline">Khóa</span>
+            </button>
 
-<div class="flex gap-2 justify-end pt-2">HủyMở kh&oacute;a</div>
-</div>
-</div>
-</div>
-<!-- Admin Configuration Modal -->
+            <!-- Clear Chat Button -->
+            <button type="button" id="clearChatBtn" title="Xóa lịch sử trò chuyện hiện tại" class="p-2 sm:p-2.5 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-500/10 transition-colors flex items-center gap-1.5 text-sm font-medium">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                <span class="hidden xl:inline text-xs">Xóa chat</span>
+            </button>
 
-<div class="backdrop-blur-sm bg-slate-950/60 fixed hidden inset-0 items-center justify-center p-3 sm:p-4 z-50" id="managerConfigModal">
-<div class="bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800 flex flex-col max-h-[92vh] max-w-3xl overflow-hidden rounded-2xl shadow-2xl w-full"><!-- Modal Header -->
-<div class="bg-indigo-50/50 border-b border-slate-200 dark:bg-indigo-950/20 dark:border-slate-800 flex items-center justify-between px-5 py-4 shrink-0">
-<div class="flex gap-3 items-center">
-<div class="bg-indigo-600 flex h-10 items-center justify-center rounded-xl text-white w-10">&nbsp;</div>
+            <!-- Theme Toggle Button -->
+            <button type="button" id="themeToggleBtn" title="Chuyển đổi giao diện Sáng/Tối" class="p-2 sm:p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+                <i data-lucide="moon" id="moonIcon" class="w-4 h-4 sm:w-5 sm:h-5 block dark:hidden"></i>
+                <i data-lucide="sun" id="sunIcon" class="w-4 h-4 sm:w-5 sm:h-5 hidden dark:block text-amber-400"></i>
+            </button>
+        </div>
+    </header>
 
-<div>
-<h3>Bảng điều khiển Quản trị (Admin)</h3>
+    <!-- Student Pinned Announcement Banner (Controlled by Manager) -->
+    <div id="studentAnnouncementBanner" class="hidden bg-gradient-to-r from-ueh-teal/15 via-ueh-orange/15 to-ueh-teal/15 ueh-gradient-animate border-b border-ueh-orange/30 dark:border-ueh-orange/40 px-4 py-2.5 sm:px-6 shrink-0 z-10">
+        <div class="max-w-3xl mx-auto flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-ueh-tealDark dark:text-orange-100">
+            <span class="px-2 py-0.5 rounded-md bg-gradient-to-r from-ueh-orange to-ueh-orangeLight text-white font-bold text-[10px] uppercase tracking-wider shrink-0 mt-0.5 sm:mt-0 flex items-center gap-1 shadow-sm">
+                <i data-lucide="megaphone" class="w-3 h-3"></i>
+                UEH DSA
+            </span>
+            <p id="studentAnnouncementText" class="font-medium leading-snug flex-1"></p>
+        </div>
+    </div>
 
-<p>Thiết lập kịch bản c&oacute; sẵn, t&agrave;i liệu &amp; Gemini AI cho tất cả Sinh vi&ecirc;n</p>
-</div>
-</div>
-</div>
-<!-- Modal Body (Scrollable) -->
+    <!-- Main Chat Container -->
+    <main id="chatContainer" class="flex-1 overflow-y-auto px-4 py-6 sm:px-6 scroll-smooth">
+        <div class="max-w-3xl mx-auto space-y-6" id="messagesList">
+            
+            <!-- Welcome Screen (Shown when no messages for active role) -->
+            <div id="welcomeScreen" class="py-6 sm:py-10 text-center space-y-6 message-animate">
+                <div class="relative w-20 h-20 mx-auto">
+                    <div id="welcomeRippleRing" class="absolute inset-0 rounded-3xl bg-gradient-to-tr from-ueh-teal to-ueh-orange opacity-40 ueh-ripple-ring"></div>
+                    <div id="welcomeIconRing" class="relative w-20 h-20 rounded-3xl bg-gradient-to-br from-ueh-teal via-ueh-tealLight to-ueh-orange ueh-gradient-animate p-0.5 shadow-xl shadow-ueh-teal/25 transition-all">
+                        <div class="w-full h-full bg-white dark:bg-slate-900 rounded-[22px] flex items-center justify-center">
+                            <i data-lucide="graduation-cap" id="welcomeCenterIcon" class="w-10 h-10 text-ueh-teal dark:text-teal-300"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="space-y-2 max-w-xl mx-auto">
+                    <h2 id="welcomeTitle" class="text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-ueh-teal via-ueh-tealLight to-ueh-orange bg-clip-text text-transparent">Trợ lý Sinh viên UEH - DSA</h2>
+                    <p id="welcomeDescription" class="text-slate-600 dark:text-slate-400 text-sm sm:text-base">
+                        Đồng hành cùng sinh viên UEH tra cứu thông tin, quy định, học bổng và hỗ trợ từ DSA.
+                    </p>
+                </div>
 
-<div class="flex-1 overflow-y-auto p-5 space-y-6" id="managerConfigForm"><!-- Section 1: Basic Student Branding -->
-<div class="space-y-3">
-<h4>1. Th&ocirc;ng tin ch&agrave;o mừng ph&iacute;a Sinh vi&ecirc;n</h4>
+                <!-- Role Quick Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto text-left">
+                    <div onclick="requestSwitchRole('student')" id="cardRoleStudent" class="ueh-btn-shimmer cursor-pointer p-3.5 rounded-2xl border-2 border-ueh-teal bg-ueh-teal/5 dark:bg-ueh-teal/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-ueh-teal/15 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-ueh-teal to-ueh-tealLight text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
+                                <span>Vai trò Sinh viên</span>
+                                <span id="studentActiveTag" class="text-[10px] px-1.5 py-0.5 rounded bg-ueh-orange text-white font-bold">Đang chọn</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Tra cứu quy định, hỏi đáp cùng DSA</p>
+                        </div>
+                    </div>
 
-<div class="gap-4 grid grid-cols-1 sm:grid-cols-2">
-<div>Ti&ecirc;u đề ch&iacute;nh <input type="text" /></div>
+                    <div onclick="requestSwitchRole('manager')" id="cardRoleManager" class="ueh-btn-shimmer cursor-pointer p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-ueh-orange transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-ueh-orange/15 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-ueh-orange to-ueh-orangeLight text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
+                                <span>Vai trò Quản lý</span>
+                                <i data-lucide="lock" id="cardManagerLockIcon" class="w-3.5 h-3.5 text-ueh-orange"></i>
+                                <span id="managerActiveTag" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-ueh-orange text-white font-bold">Đang chọn</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Yêu cầu mật mã để sửa nội dung SV</p>
+                        </div>
+                    </div>
+                </div>
 
-<div>D&ograve;ng trạng th&aacute;i phụ <input type="text" /></div>
-</div>
+                <!-- Suggested Prompts Grid (Dynamic per Role) -->
+                <div id="quickPromptsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto pt-2 text-left"></div>
+            </div>
 
-<div>Lời ch&agrave;o giới thiệu cho Sinh vi&ecirc;n<textarea rows="2"></textarea></div>
-</div>
-</div>
-</div>
-</div>
+        </div>
+    </main>
 
+    <!-- Manager Passcode Authentication Modal -->
+    <div id="passcodeModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="key-round" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-slate-900 dark:text-white">Xác thực Quản lý</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Nhập mật mã để mở quyền quản trị</p>
+                </div>
+            </div>
 
+            <form id="passcodeForm" class="space-y-3">
+                <div>
+                    <label for="passcodeInput" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Mật mã truy cập</label>
+                    <div class="relative">
+                        <input
+                            type="password"
+                            id="passcodeInput"
+                            placeholder="Nhập mật mã (mặc định: admin123)"
+                            class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+                            required
+                        />
+                        <button type="button" onclick="togglePasscodeVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                            <i data-lucide="eye" id="passcodeEyeIcon" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <p id="passcodeErrorMsg" class="hidden text-xs text-rose-600 dark:text-rose-400 mt-1.5 flex items-center gap-1">
+                        <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                        <span>Mật mã không chính xác. Vui lòng thử lại!</span>
+                    </p>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closePasscodeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                        Hủy
+                    </button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/20 transition-colors">
+                        Mở khóa
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Manager Configuration Modal (Edit Student Display, Knowledge Base & Documents) -->
+    <div id="managerConfigModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Modal Header -->
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0 bg-indigo-50/50 dark:bg-indigo-950/20">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+                        <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Bảng điều khiển Quản lý</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Tải tài liệu lên & cập nhật thông tin hiển thị cho Sinh viên</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeManagerConfigModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body (Scrollable) -->
+            <form id="managerConfigForm" class="p-5 overflow-y-auto space-y-6 flex-1">
+                <!-- Section 1: Basic Student Branding -->
+                <div class="space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                        <i data-lucide="layout" class="w-4 h-4"></i>
+                        1. Thông tin chào mừng phía Sinh viên
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Tiêu đề chính (Header & Welcome)</label>
+                            <input type="text" id="cfgStudentTitle" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:border-indigo-500 focus:outline-none" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Dòng trạng thái phụ</label>
+                            <input type="text" id="cfgStudentSubtitle" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:border-indigo-500 focus:outline-none" />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Lời chào giới thiệu cho Sinh viên</label>
+                        <textarea id="cfgStudentDesc" rows="2" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:border-indigo-500 focus:outline-none"></textarea>
+                    </div>
+                </div>
+
+                <hr class="border-slate-200 dark:border-slate-800" />
+
+                <!-- Section 2: Pinned Announcement Banner -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+                            <i data-lucide="megaphone" class="w-4 h-4"></i>
+                            2. Banner thông báo ghim cho Sinh viên
+                        </h4>
+                        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-medium">
+                            <input type="checkbox" id="cfgBannerEnabled" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+                            <span>Hiển thị banner</span>
+                        </label>
+                    </div>
+                    <div>
+                        <input type="text" id="cfgBannerText" placeholder="VD: Thông báo nộp học phí & đăng ký học bổng kỳ mới..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:border-indigo-500 focus:outline-none" />
+                    </div>
+                </div>
+
+                <hr class="border-slate-200 dark:border-slate-800" />
+
+                <!-- Section 3: 4 Quick Prompts for Students -->
+                <div class="space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        3. 4 Câu hỏi gợi ý nhanh cho Sinh viên
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+                            <span class="text-[11px] font-bold text-slate-400">Gợi ý #1</span>
+                            <input type="text" id="cfgPromptTitle0" placeholder="Tiêu đề ngắn" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
+                            <input type="text" id="cfgPromptText0" placeholder="Nội dung câu hỏi gửi AI" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+                            <span class="text-[11px] font-bold text-slate-400">Gợi ý #2</span>
+                            <input type="text" id="cfgPromptTitle1" placeholder="Tiêu đề ngắn" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
+                            <input type="text" id="cfgPromptText1" placeholder="Nội dung câu hỏi gửi AI" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+                            <span class="text-[11px] font-bold text-slate-400">Gợi ý #3</span>
+                            <input type="text" id="cfgPromptTitle2" placeholder="Tiêu đề ngắn" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
+                            <input type="text" id="cfgPromptText2" placeholder="Nội dung câu hỏi gửi AI" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+                            <span class="text-[11px] font-bold text-slate-400">Gợi ý #4</span>
+                            <input type="text" id="cfgPromptTitle3" placeholder="Tiêu đề ngắn" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
+                            <input type="text" id="cfgPromptText3" placeholder="Nội dung câu hỏi gửi AI" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-slate-200 dark:border-slate-800" />
+
+                <!-- Section 4: Knowledge Base, File Upload & DSA Contact -->
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
+                            <i data-lucide="database" class="w-4 h-4"></i>
+                            4. Dữ liệu kiến thức & Tài liệu cung cấp cho AI
+                        </h4>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 text-[11px] font-semibold">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                            <span>Đã khóa: Chỉ trả lời trong dữ liệu cung cấp</span>
+                        </span>
+                    </div>
+
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                                Tải tệp tài liệu lên (Hỗ trợ PDF, DOCX, TXT, MD, CSV, JSON)
+                            </label>
+                            <span id="uploadedDocsCount" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">0 tệp đã đính kèm</span>
+                        </div>
+
+                        <!-- File Upload Dropzone -->
+                        <div id="docDropzone" onclick="document.getElementById('docFileInput').click()" class="cursor-pointer border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-400 bg-slate-50/70 dark:bg-slate-800/50 rounded-xl p-4 text-center transition-all group">
+                            <input type="file" id="docFileInput" multiple accept=".txt,.md,.csv,.json,.html,.pdf,.docx" class="hidden" />
+                            <div class="w-10 h-10 mx-auto mb-2 rounded-xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center group-hover:scale-105 transition-transform">
+                                <i data-lucide="file-up" class="w-5 h-5"></i>
+                            </div>
+                            <p class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
+                                Nhấn để chọn tài liệu hoặc kéo thả tệp vào đây
+                            </p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                Tự động trích xuất nội dung văn bản từ PDF, Word (.docx), TXT, CSV, Markdown...
+                            </p>
+                            <div id="docUploadProgress" class="hidden mt-2 text-xs font-medium text-indigo-600 dark:text-indigo-400 flex items-center justify-center gap-1.5">
+                                <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>
+                                <span>Đang đọc và trích xuất nội dung tài liệu...</span>
+                            </div>
+                        </div>
+
+                        <!-- Uploaded Documents List -->
+                        <div id="uploadedDocsList" class="mt-2.5 space-y-2"></div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                            Kho dữ liệu / Ghi chú bổ sung trực tiếp (Dán thêm quy định, lịch thi, học bổng, FAQ...)
+                        </label>
+                        <textarea id="cfgKnowledgeBase" rows="5" placeholder="Dán toàn bộ thông tin, quy định, câu hỏi thường gặp (FAQ) để AI tra cứu và trả lời sinh viên..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-mono focus:border-indigo-500 focus:outline-none"></textarea>
+                    </div>
+
+                    <!-- DSA Fallback Contact Info -->
+                    <div class="p-3.5 rounded-xl bg-sky-50/70 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 space-y-3">
+                        <div class="flex items-center gap-1.5 text-xs font-bold text-sky-700 dark:text-sky-300">
+                            <i data-lucide="headset" class="w-4 h-4"></i>
+                            <span>Thông tin liên hệ DSA khi câu hỏi nằm ngoài dữ liệu tra cứu</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Số điện thoại trực tiếp</label>
+                                <input type="text" id="cfgSupportPhone" placeholder="VD: 028 7306 1976" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:border-sky-500 focus:outline-none" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Số Tổng đài hỗ trợ</label>
+                                <input type="text" id="cfgSupportHotline" placeholder="VD: 1900 636 976" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:border-sky-500 focus:outline-none" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Link / Tên kênh chat Fanpage DSA</label>
+                                <input type="text" id="cfgSupportFanpage" placeholder="VD: https://m.me/DSA.UEH" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:border-sky-500 focus:outline-none" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Phong cách & Quy tắc xưng hô của AI (System Prompt)</label>
+                        <textarea id="cfgStudentSystemPrompt" rows="2" required placeholder="VD: Bạn là Trợ lý Chăm sóc & Hỗ trợ Sinh viên DSA..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:border-indigo-500 focus:outline-none"></textarea>
+                    </div>
+                </div>
+
+                <hr class="border-slate-200 dark:border-slate-800" />
+
+                <!-- Section 5: Security / Change Manager Passcode -->
+                <div class="space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+                        <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                        5. Đổi mật mã truy cập Quản lý
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Mật mã mới (Để trống nếu giữ nguyên)</label>
+                            <input type="password" id="cfgNewPasscode" placeholder="Nhập mật mã mới..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:border-indigo-500 focus:outline-none" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Xác nhận mật mã mới</label>
+                            <input type="password" id="cfgConfirmPasscode" placeholder="Nhập lại mật mã mới..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:border-indigo-500 focus:outline-none" />
+                        </div>
+                    </div>
+                    <p id="cfgPasscodeError" class="hidden text-xs text-rose-600 dark:text-rose-400"></p>
+                </div>
+
+                <hr class="border-slate-200 dark:border-slate-800" />
+
+                <!-- Section 6: Backup & Restore Standalone Data -->
+                <div class="space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-ueh-teal dark:text-teal-400 flex items-center gap-1.5">
+                        <i data-lucide="hard-drive-download" class="w-4 h-4"></i>
+                        6. Sao lưu & Khôi phục dữ liệu độc lập
+                    </h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                        Bộ xử lý AI đã được tích hợp sẵn trực tiếp vào hệ thống. Bạn có thể xuất hoặc nhập tệp sao lưu toàn bộ tài liệu và cấu hình tại đây:
+                    </p>
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <button type="button" onclick="exportStandaloneConfig()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span>Xuất file cấu hình & tài liệu (.json)</span>
+                        </button>
+                        <button type="button" onclick="document.getElementById('importConfigInput').click()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                            <span>Nhập từ file (.json)</span>
+                        </button>
+                        <input type="file" id="importConfigInput" accept=".json" class="hidden" />
+                    </div>
+                </div>
+
+            </form>
+
+            <!-- Modal Footer -->
+            <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/90 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <button type="button" onclick="resetStudentConfigToDefault()" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors">
+                    Khôi phục mặc định
+                </button>
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="closeManagerConfigModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors">
+                        Đóng
+                    </button>
+                    <button type="button" onclick="saveManagerConfig()" id="saveConfigBtn" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/25 transition-colors flex items-center gap-1.5">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Lưu & Áp dụng ngay</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toastNotification" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-medium shadow-xl transition-all">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600 shrink-0"></i>
+        <span id="toastMessage">Đã lưu cấu hình thành công!</span>
+    </div>
+
+    <!-- Custom Confirmation Modal (Replaces confirm()) -->
+    <div id="confirmModal" class="fixed inset-0 bg-slate-950/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4 transform transition-all">
+            <div class="flex items-center gap-3 text-rose-600 dark:text-rose-400">
+                <div class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-500/20 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-bold text-lg text-slate-900 dark:text-white">Xóa lịch sử chat?</h3>
+            </div>
+            <p id="confirmModalDesc" class="text-sm text-slate-600 dark:text-slate-400">
+                Toàn bộ nội dung cuộc trò chuyện của vai trò hiện tại sẽ bị xóa vĩnh viễn.
+            </p>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button id="cancelClearBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    Hủy bỏ
+                </button>
+                <button id="confirmClearBtn" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-500/20 transition-colors">
+                    Xóa tất cả
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Input Area -->
+    <footer class="bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-t border-ueh-teal/15 dark:border-slate-800 px-4 py-3 sm:py-4 shrink-0">
+        <div class="max-w-3xl mx-auto">
+            <form id="chatForm" class="relative flex items-end gap-2 bg-slate-100/90 dark:bg-slate-800/90 border border-ueh-teal/25 dark:border-slate-700 focus-within:border-ueh-teal dark:focus-within:border-ueh-tealLight focus-within:ring-2 focus-within:ring-ueh-orange/25 rounded-2xl p-2 transition-all">
+                <textarea 
+                    id="messageInput" 
+                    rows="1" 
+                    placeholder="Hỏi thông tin quy định, học bổng, hỗ trợ sinh viên UEH... (Shift + Enter để xuống dòng)"
+                    class="w-full max-h-36 bg-transparent border-0 focus:ring-0 focus:outline-none resize-none py-2 px-3 text-sm sm:text-base text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 leading-relaxed"
+                ></textarea>
+                <button 
+                    type="submit" 
+                    id="sendBtn"
+                    disabled
+                    class="ueh-btn-shimmer p-2.5 rounded-xl bg-gradient-to-r from-ueh-teal to-ueh-orange hover:from-ueh-tealDark hover:to-ueh-orangeDark disabled:from-slate-300 disabled:to-slate-300 dark:disabled:from-slate-700 dark:disabled:to-slate-700 disabled:cursor-not-allowed text-white transition-all shrink-0 shadow-sm flex items-center justify-center"
+                >
+                    <i data-lucide="send" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                </button>
+            </form>
+            <p class="text-[11px] text-center text-slate-400 dark:text-slate-500 mt-2">
+                Hệ thống Hỗ trợ Sinh viên UEH - DSA • AI có thể mắc sai sót, hãy kiểm chứng các thông tin quan trọng.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Standalone Application Logic (Zero External Backend Dependencies) -->
+    <script>
+        // Initialize Lucide Icons safely
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+
+        // DOM Elements
+        const htmlEl = document.documentElement;
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const chatContainer = document.getElementById('chatContainer');
+        const messagesList = document.getElementById('messagesList');
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const chatForm = document.getElementById('chatForm');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const clearChatBtn = document.getElementById('clearChatBtn');
+        const confirmModal = document.getElementById('confirmModal');
+        const cancelClearBtn = document.getElementById('cancelClearBtn');
+        const confirmClearBtn = document.getElementById('confirmClearBtn');
+
+        // Default Student Configuration (Managed by Manager)
+        const DEFAULT_STUDENT_CONFIG = {
+            title: "Trợ lý Sinh viên UEH - DSA",
+            subtitle: "Tra cứu thông tin & Hỗ trợ sinh viên UEH",
+            description: "Tra cứu nhanh các quy định, thủ tục và thông tin hỗ trợ chính thức từ Phòng Chăm sóc và Hỗ trợ người học (DSA) - Đại học Kinh tế TP. Hồ Chí Minh (UEH).",
+            bannerEnabled: true,
+            bannerText: "Chào mừng UEHer! Hãy đặt câu hỏi về quy định, thủ tục hoặc thông tin từ DSA UEH nhé.",
+            prompts: [
+                {
+                    title: "Thủ tục xác nhận sinh viên",
+                    text: "Quy trình và thời gian cấp giấy xác nhận sinh viên như thế nào?"
+                },
+                {
+                    title: "Thông tin học bổng",
+                    text: "Điều kiện xét học bổng khuyến khích học tập trong học kỳ này là gì?"
+                },
+                {
+                    title: "Hỗ trợ tâm lý & tư vấn",
+                    text: "Làm sao để đăng ký lịch tư vấn tâm lý hoặc hỗ trợ sinh viên tại DSA?"
+                },
+                {
+                    title: "Liên hệ hỗ trợ trực tiếp",
+                    text: "Cho tôi xin thông tin liên hệ tổng đài và kênh chat Fanpage DSA."
+                }
+            ],
+            strictKnowledgeOnly: true,
+            uploadedDocs: [],
+            knowledgeBase: "1. Thời gian làm việc của Phòng Chăm sóc và Hỗ trợ người học (DSA): Thứ 2 - Thứ 6 (Sáng: 07h30 - 11h30, Chiều: 13h30 - 16h30).\n2. Giấy xác nhận sinh viên: Sinh viên đăng ký trực tuyến trên cổng thông tin sinh viên và nhận kết quả sau 01 - 02 ngày làm việc tại quầy giao dịch DSA.\n3. Học bổng Khuyến khích học tập: Xét dựa trên điểm trung bình học tập và điểm rèn luyện của học kỳ trước đó theo quy chế hiện hành của nhà trường.",
+            supportPhone: "028 7306 1976 (Ext: 1001)",
+            supportHotline: "1900 636 976",
+            supportFanpage: "https://www.facebook.com/DSA.UEH",
+            systemInstruction: "Bạn là Trợ lý AI chính thức hỗ trợ sinh viên của Phòng Chăm sóc và Hỗ trợ người học (DSA). Luôn trả lời lịch sự, chuẩn xác, rõ ràng bằng tiếng Việt.",
+            managerPasscode: "admin123"
+        };
+
+        // Manager Static Config
+        const MANAGER_PROFILE = {
+            title: "Cố vấn Quản lý & Điều hành",
+            subtitle: "Chế độ Quản trị viên đã mở khóa",
+            description: "Hỗ trợ hoạch định chiến lược, tối ưu quy trình đào tạo, xây dựng KPI/OKR và cấu hình nội dung hiển thị cho Sinh viên.",
+            prompts: [
+                {
+                    title: "Xây dựng KPI / OKR",
+                    text: "Thiết lập bộ chỉ số OKR và KPI đánh giá hiệu quả học tập & giảng dạy trong học kỳ này."
+                },
+                {
+                    title: "Soạn thông báo gửi Sinh viên",
+                    text: "Soạn một thông báo trang trọng, ngắn gọn nhắc nhở sinh viên về quy chế thi cuối kỳ và hạn nộp đồ án."
+                },
+                {
+                    title: "Tối ưu quy trình quản lý",
+                    text: "Đề xuất quy trình theo dõi tiến độ đồ án của 100 sinh viên giúp giảm tải thời gian tổng hợp báo cáo."
+                },
+                {
+                    title: "Xử lý tình huống sư phạm",
+                    text: "Gợi ý phương án xử lý khéo léo khi nhóm sinh viên chậm tiến độ và mất đoàn kết khi làm bài tập lớn."
+                }
+            ],
+            systemInstruction: "Bạn là một cố vấn quản lý cấp cao và chuyên gia điều hành giáo dục sắc bén. Hãy trả lời súc tích, thực tế, đi thẳng vào trọng tâm vấn đề, đưa ra các khung quản trị (OKR, KPI, SWOT, PDCA) và giải pháp tối ưu nguồn lực. Luôn trả lời bằng tiếng Việt chuyên nghiệp, định dạng Markdown khoa học."
+        };
+
+        // Standalone Storage Keys (Isolated namespace so it never conflicts with host websites)
+        const STORAGE_CONFIG_KEY = 'ueh_dsa_standalone_config_v1';
+        const STORAGE_CHAT_KEY = 'ueh_dsa_standalone_chats_v1';
+        const STORAGE_THEME_KEY = 'ueh_dsa_standalone_theme_v1';
+
+        // Application State
+        let currentRole = 'student'; // 'student' | 'manager'
+        let isManagerUnlocked = false;
+        let studentConfig = JSON.parse(JSON.stringify(DEFAULT_STUDENT_CONFIG));
+        let draftUploadedDocs = [];
+        let chatHistories = {
+            student: [],
+            manager: []
+        };
+        let isGenerating = false;
+
+        // Integrated Gemini Runtime Key (Automatically injected in runtime environment)
+        const INTEGRATED_GEMINI_KEY = "";
+
+        // --- 0. Standalone Local Storage Engine ---
+        function loadStandaloneState() {
+            try {
+                const savedCfg = localStorage.getItem(STORAGE_CONFIG_KEY);
+                if (savedCfg) {
+                    const parsed = JSON.parse(savedCfg);
+                    studentConfig = {
+                        ...DEFAULT_STUDENT_CONFIG,
+                        ...parsed,
+                        prompts: Array.isArray(parsed.prompts) && parsed.prompts.length === 4
+                            ? parsed.prompts
+                            : DEFAULT_STUDENT_CONFIG.prompts,
+                        uploadedDocs: Array.isArray(parsed.uploadedDocs) ? parsed.uploadedDocs : []
+                    };
+                }
+            } catch (e) {
+                console.warn('Standalone config load warning:', e);
+            }
+
+            try {
+                const savedChats = localStorage.getItem(STORAGE_CHAT_KEY);
+                if (savedChats) {
+                    const parsedChats = JSON.parse(savedChats);
+                    if (parsedChats && typeof parsedChats === 'object') {
+                        chatHistories.student = Array.isArray(parsedChats.student) ? parsedChats.student : [];
+                        chatHistories.manager = Array.isArray(parsedChats.manager) ? parsedChats.manager : [];
+                    }
+                }
+            } catch (e) {
+                console.warn('Standalone chat load warning:', e);
+            }
+
+            applyActiveRoleUI();
+            renderConversationForRole(currentRole);
+        }
+
+        function saveStandaloneConfig(cfg) {
+            try {
+                localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(cfg));
+            } catch (e) {
+                console.warn('Standalone config save warning:', e);
+                showToast('Lưu ý: Bộ nhớ trình duyệt đã đầy, hãy giảm bớt dung lượng tài liệu.');
+            }
+        }
+
+        function saveStandaloneChats() {
+            try {
+                localStorage.setItem(STORAGE_CHAT_KEY, JSON.stringify(chatHistories));
+            } catch (e) {
+                console.warn('Standalone chat save warning:', e);
+            }
+        }
+
+        // --- 1. Theme Management ---
+        function initTheme() {
+            const savedTheme = localStorage.getItem(STORAGE_THEME_KEY);
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                htmlEl.classList.add('dark');
+            } else {
+                htmlEl.classList.remove('dark');
+            }
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            htmlEl.classList.toggle('dark');
+            const isDark = htmlEl.classList.contains('dark');
+            localStorage.setItem(STORAGE_THEME_KEY, isDark ? 'dark' : 'light');
+        });
+
+        initTheme();
+
+        // --- 2. Role Switching, Passcode Security & Dynamic UI Rendering ---
+        window.requestSwitchRole = function(targetRole) {
+            if (isGenerating) return;
+
+            if (targetRole === 'manager') {
+                if (!isManagerUnlocked) {
+                    openPasscodeModal();
+                    return;
+                }
+            }
+
+            currentRole = targetRole;
+            renderConversationForRole(currentRole);
+            applyActiveRoleUI();
+        };
+
+        function openPasscodeModal() {
+            const modal = document.getElementById('passcodeModal');
+            const input = document.getElementById('passcodeInput');
+            const err = document.getElementById('passcodeErrorMsg');
+            input.value = '';
+            err.classList.add('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 100);
+        }
+
+        window.closePasscodeModal = function() {
+            const modal = document.getElementById('passcodeModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.togglePasscodeVisibility = function() {
+            const input = document.getElementById('passcodeInput');
+            const icon = document.getElementById('passcodeEyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        };
+
+        document.getElementById('passcodeForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const entered = document.getElementById('passcodeInput').value.trim();
+            const expected = studentConfig.managerPasscode || 'admin123';
+
+            if (entered === expected) {
+                isManagerUnlocked = true;
+                closePasscodeModal();
+                currentRole = 'manager';
+                renderConversationForRole('manager');
+                applyActiveRoleUI();
+                showToast('Đã mở khóa chế độ Quản lý!');
+            } else {
+                const err = document.getElementById('passcodeErrorMsg');
+                err.classList.remove('hidden');
+                const input = document.getElementById('passcodeInput');
+                input.focus();
+                input.select();
+            }
+        });
+
+        window.lockManagerSession = function() {
+            isManagerUnlocked = false;
+            currentRole = 'student';
+            renderConversationForRole('student');
+            applyActiveRoleUI();
+            showToast('Đã khóa quyền Quản lý và quay về giao diện Sinh viên.');
+        };
+
+        function setLucideIcon(elementId, iconName, customClass) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            if (el.tagName.toLowerCase() === 'svg') {
+                const newIcon = document.createElement('i');
+                newIcon.id = elementId;
+                newIcon.setAttribute('data-lucide', iconName);
+                if (customClass) {
+                    newIcon.setAttribute('class', customClass);
+                } else if (el.getAttribute('class')) {
+                    newIcon.setAttribute('class', el.getAttribute('class'));
+                }
+                el.replaceWith(newIcon);
+            } else {
+                el.setAttribute('data-lucide', iconName);
+                if (customClass) {
+                    el.setAttribute('class', customClass);
+                }
+            }
+        }
+
+        function applyActiveRoleUI() {
+            const isStudent = currentRole === 'student';
+
+            // Header Branding & Badges
+            const headerLogoBg = document.getElementById('headerLogoBg');
+            const headerTitle = document.getElementById('headerTitle');
+            const roleBadge = document.getElementById('roleBadge');
+            const statusDot = document.getElementById('statusDot');
+            const headerSubtitle = document.getElementById('headerSubtitle');
+
+            // Switcher Buttons
+            const roleStudentBtn = document.getElementById('roleStudentBtn');
+            const roleManagerBtn = document.getElementById('roleManagerBtn');
+            const openConfigBtn = document.getElementById('openConfigBtn');
+            const lockManagerBtn = document.getElementById('lockManagerBtn');
+
+            // Announcement Banner
+            const bannerEl = document.getElementById('studentAnnouncementBanner');
+            const bannerTextEl = document.getElementById('studentAnnouncementText');
+
+            // Welcome Screen Elements
+            const welcomeIconRing = document.getElementById('welcomeIconRing');
+            const welcomeTitle = document.getElementById('welcomeTitle');
+            const welcomeDescription = document.getElementById('welcomeDescription');
+            const cardRoleStudent = document.getElementById('cardRoleStudent');
+            const cardRoleManager = document.getElementById('cardRoleManager');
+            const studentActiveTag = document.getElementById('studentActiveTag');
+            const managerActiveTag = document.getElementById('managerActiveTag');
+
+            // Input Styling
+            if (isStudent) {
+                headerLogoBg.className = "w-10 h-10 rounded-2xl bg-gradient-to-tr from-ueh-teal via-ueh-tealLight to-ueh-orange ueh-gradient-animate ueh-logo-pulse flex items-center justify-center text-white transition-all";
+                setLucideIcon('headerLogoIcon', 'graduation-cap', 'w-6 h-6');
+                headerTitle.textContent = studentConfig.title;
+                headerTitle.className = "text-ueh-teal dark:text-teal-300";
+                roleBadge.textContent = "Sinh viên UEH";
+                roleBadge.className = "text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full bg-ueh-orange/15 text-ueh-orange dark:bg-ueh-orange/25 dark:text-orange-300 border border-ueh-orange/30";
+                statusDot.className = "w-2 h-2 rounded-full bg-ueh-orange inline-block animate-pulse";
+                headerSubtitle.textContent = studentConfig.subtitle;
+
+                roleStudentBtn.className = "ueh-btn-shimmer px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-300 flex items-center gap-1.5 bg-gradient-to-r from-ueh-teal to-ueh-tealLight text-white shadow-sm";
+                roleManagerBtn.className = "ueh-btn-shimmer px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-300 flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-ueh-orange dark:hover:text-orange-300";
+                setLucideIcon('managerLockIcon', isManagerUnlocked ? 'unlock' : 'lock', 'w-3.5 h-3.5');
+
+                openConfigBtn.classList.add('hidden');
+                openConfigBtn.classList.remove('flex');
+                lockManagerBtn.classList.add('hidden');
+                lockManagerBtn.classList.remove('flex');
+
+                // Show Announcement Banner if enabled by Manager
+                if (studentConfig.bannerEnabled && studentConfig.bannerText.trim() !== '') {
+                    bannerTextEl.textContent = studentConfig.bannerText;
+                    bannerEl.classList.remove('hidden');
+                } else {
+                    bannerEl.classList.add('hidden');
+                }
+
+                // Welcome Screen UEH Student Theme
+                welcomeIconRing.className = "relative w-20 h-20 rounded-3xl bg-gradient-to-br from-ueh-teal via-ueh-tealLight to-ueh-orange ueh-gradient-animate p-0.5 shadow-xl shadow-ueh-teal/25 transition-all";
+                setLucideIcon('welcomeCenterIcon', 'graduation-cap', 'w-10 h-10 text-ueh-teal dark:text-teal-300');
+                welcomeTitle.textContent = studentConfig.title;
+                welcomeTitle.className = "text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-ueh-teal via-ueh-tealLight to-ueh-orange bg-clip-text text-transparent";
+                welcomeDescription.textContent = studentConfig.description;
+
+                cardRoleStudent.className = "ueh-btn-shimmer cursor-pointer p-3.5 rounded-2xl border-2 border-ueh-teal bg-ueh-teal/5 dark:bg-ueh-teal/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-ueh-teal/15 flex items-center gap-3";
+                cardRoleManager.className = "ueh-btn-shimmer cursor-pointer p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-ueh-orange transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-ueh-orange/15 flex items-center gap-3";
+                studentActiveTag.classList.remove('hidden');
+                managerActiveTag.classList.add('hidden');
+                setLucideIcon('cardManagerLockIcon', isManagerUnlocked ? 'unlock' : 'lock', 'w-3.5 h-3.5 text-ueh-orange');
+
+                chatForm.className = "relative flex items-end gap-2 bg-slate-100/90 dark:bg-slate-800/90 border border-ueh-teal/25 dark:border-slate-700 focus-within:border-ueh-teal dark:focus-within:border-ueh-tealLight focus-within:ring-2 focus-within:ring-ueh-orange/25 rounded-2xl p-2 transition-all";
+                sendBtn.className = "ueh-btn-shimmer p-2.5 rounded-xl bg-gradient-to-r from-ueh-teal to-ueh-orange hover:from-ueh-tealDark hover:to-ueh-orangeDark disabled:from-slate-300 disabled:to-slate-300 dark:disabled:from-slate-700 dark:disabled:to-slate-700 disabled:cursor-not-allowed text-white transition-all shrink-0 shadow-sm flex items-center justify-center";
+                messageInput.placeholder = "Hỏi thông tin quy định, học bổng, hỗ trợ sinh viên UEH... (Shift + Enter để xuống dòng)";
+
+                renderQuickPrompts(studentConfig.prompts, 'ueh');
+            } else {
+                // Manager Mode (UEH Orange & Petrol Accent)
+                headerLogoBg.className = "w-10 h-10 rounded-2xl bg-gradient-to-tr from-ueh-orange via-ueh-orangeLight to-ueh-teal ueh-gradient-animate ueh-logo-pulse flex items-center justify-center text-white transition-all";
+                setLucideIcon('headerLogoIcon', 'shield-check', 'w-6 h-6');
+                headerTitle.textContent = MANAGER_PROFILE.title;
+                headerTitle.className = "text-ueh-orange dark:text-orange-300";
+                roleBadge.textContent = "Quản lý UEH";
+                roleBadge.className = "text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full bg-ueh-teal/15 text-ueh-teal dark:bg-ueh-teal/30 dark:text-teal-300 border border-ueh-teal/30";
+                statusDot.className = "w-2 h-2 rounded-full bg-ueh-teal inline-block animate-pulse";
+                headerSubtitle.textContent = MANAGER_PROFILE.subtitle;
+
+                roleStudentBtn.className = "ueh-btn-shimmer px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-300 flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-ueh-teal dark:hover:text-teal-300";
+                roleManagerBtn.className = "ueh-btn-shimmer px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-300 flex items-center gap-1.5 bg-gradient-to-r from-ueh-orange to-ueh-orangeLight text-white shadow-sm";
+                setLucideIcon('managerLockIcon', 'unlock', 'w-3.5 h-3.5');
+
+                openConfigBtn.classList.remove('hidden');
+                openConfigBtn.classList.add('flex');
+                lockManagerBtn.classList.remove('hidden');
+                lockManagerBtn.classList.add('flex');
+
+                bannerEl.classList.add('hidden');
+
+                // Welcome Screen Manager Theme
+                welcomeIconRing.className = "relative w-20 h-20 rounded-3xl bg-gradient-to-br from-ueh-orange via-ueh-orangeLight to-ueh-teal ueh-gradient-animate p-0.5 shadow-xl shadow-ueh-orange/25 transition-all";
+                setLucideIcon('welcomeCenterIcon', 'shield-check', 'w-10 h-10 text-ueh-orange dark:text-orange-300');
+                welcomeTitle.textContent = MANAGER_PROFILE.title;
+                welcomeTitle.className = "text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-ueh-orange via-ueh-orangeLight to-ueh-teal bg-clip-text text-transparent";
+                welcomeDescription.textContent = MANAGER_PROFILE.description;
+
+                cardRoleStudent.className = "ueh-btn-shimmer cursor-pointer p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-ueh-teal transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-ueh-teal/15 flex items-center gap-3";
+                cardRoleManager.className = "ueh-btn-shimmer cursor-pointer p-3.5 rounded-2xl border-2 border-ueh-orange bg-ueh-orange/5 dark:bg-ueh-orange/15 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-ueh-orange/15 flex items-center gap-3";
+                studentActiveTag.classList.add('hidden');
+                managerActiveTag.classList.remove('hidden');
+                setLucideIcon('cardManagerLockIcon', 'unlock', 'w-3.5 h-3.5 text-ueh-orange');
+
+                chatForm.className = "relative flex items-end gap-2 bg-slate-100/90 dark:bg-slate-800/90 border border-ueh-orange/30 dark:border-slate-700 focus-within:border-ueh-orange dark:focus-within:border-ueh-orangeLight focus-within:ring-2 focus-within:ring-ueh-orange/25 rounded-2xl p-2 transition-all";
+                sendBtn.className = "ueh-btn-shimmer p-2.5 rounded-xl bg-gradient-to-r from-ueh-orange to-ueh-teal hover:from-ueh-orangeDark hover:to-ueh-tealDark disabled:from-slate-300 disabled:to-slate-300 dark:disabled:from-slate-700 dark:disabled:to-slate-700 disabled:cursor-not-allowed text-white transition-all shrink-0 shadow-sm flex items-center justify-center";
+                messageInput.placeholder = "Nhập yêu cầu quản trị, kế hoạch, báo cáo UEH... (Shift + Enter để xuống dòng)";
+
+                renderQuickPrompts(MANAGER_PROFILE.prompts, 'manager');
+            }
+
+            lucide.createIcons();
+        }
+
+        function renderQuickPrompts(promptsList, accentColor) {
+            const grid = document.getElementById('quickPromptsGrid');
+            const iconNames = ['book-open', 'target', 'file-text', 'sparkles'];
+            const textColorClass = accentColor === 'ueh'
+                ? 'text-ueh-teal dark:text-teal-300 group-hover:text-ueh-orange dark:group-hover:text-orange-300 transition-colors'
+                : 'text-ueh-orange dark:text-orange-300 group-hover:text-ueh-teal dark:group-hover:text-teal-300 transition-colors';
+            const borderHoverClass = accentColor === 'ueh'
+                ? 'hover:border-ueh-orange dark:hover:border-ueh-orange hover:shadow-ueh-teal/15'
+                : 'hover:border-ueh-teal dark:hover:border-ueh-tealLight hover:shadow-ueh-orange/15';
+
+            grid.innerHTML = promptsList.map((item, idx) => `
+                <button type="button" data-prompt="${escapeHtml(item.text)}" onclick="useQuickPrompt(this.getAttribute('data-prompt'))" class="ueh-btn-shimmer p-4 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 ${borderHoverClass} hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300 text-left group">
+                    <div class="flex items-center gap-2 font-semibold text-sm ${textColorClass} mb-1">
+                        <i data-lucide="${iconNames[idx % iconNames.length]}" class="w-4 h-4 shrink-0"></i>
+                        <span class="truncate">${escapeHtml(item.title)}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-2">${escapeHtml(item.text)}</p>
+                </button>
+            `).join('');
+        }
+
+        function renderConversationForRole(role) {
+            Array.from(messagesList.children).forEach(child => {
+                if (child.id !== 'welcomeScreen') {
+                    child.remove();
+                }
+            });
+
+            const history = chatHistories[role] || [];
+            if (history.length === 0) {
+                welcomeScreen.classList.remove('hidden');
+            } else {
+                welcomeScreen.classList.add('hidden');
+                history.forEach(msg => {
+                    appendMessage(msg.role, msg.parts[0].text, false, false);
+                });
+            }
+        }
+
+        // --- 3. Manager Control Panel Functions ---
+        window.openManagerConfigModal = function() {
+            if (!isManagerUnlocked) {
+                openPasscodeModal();
+                return;
+            }
+
+            // Populate form with current studentConfig
+            document.getElementById('cfgStudentTitle').value = studentConfig.title;
+            document.getElementById('cfgStudentSubtitle').value = studentConfig.subtitle;
+            document.getElementById('cfgStudentDesc').value = studentConfig.description;
+            document.getElementById('cfgBannerEnabled').checked = Boolean(studentConfig.bannerEnabled);
+            document.getElementById('cfgBannerText').value = studentConfig.bannerText || '';
+            document.getElementById('cfgKnowledgeBase').value = studentConfig.knowledgeBase || '';
+            document.getElementById('cfgSupportPhone').value = studentConfig.supportPhone || '';
+            document.getElementById('cfgSupportHotline').value = studentConfig.supportHotline || '';
+            document.getElementById('cfgSupportFanpage').value = studentConfig.supportFanpage || '';
+            document.getElementById('cfgStudentSystemPrompt').value = studentConfig.systemInstruction;
+
+            draftUploadedDocs = Array.isArray(studentConfig.uploadedDocs)
+                ? JSON.parse(JSON.stringify(studentConfig.uploadedDocs))
+                : [];
+            renderUploadedDocsList();
+
+            for (let i = 0; i < 4; i++) {
+                const p = studentConfig.prompts[i] || DEFAULT_STUDENT_CONFIG.prompts[i];
+                document.getElementById(`cfgPromptTitle${i}`).value = p.title;
+                document.getElementById(`cfgPromptText${i}`).value = p.text;
+            }
+
+            document.getElementById('cfgNewPasscode').value = '';
+            document.getElementById('cfgConfirmPasscode').value = '';
+            document.getElementById('cfgPasscodeError').classList.add('hidden');
+
+            const modal = document.getElementById('managerConfigModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.closeManagerConfigModal = function() {
+            const modal = document.getElementById('managerConfigModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.exportStandaloneConfig = function() {
+            const dataStr = JSON.stringify(studentConfig, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ueh-dsa-chatbot-config-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Đã xuất tệp sao lưu cấu hình & tài liệu!');
+        };
+
+        document.getElementById('importConfigInput').addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+                const text = await file.text();
+                const imported = JSON.parse(text);
+                studentConfig = {
+                    ...DEFAULT_STUDENT_CONFIG,
+                    ...imported,
+                    prompts: Array.isArray(imported.prompts) && imported.prompts.length === 4
+                        ? imported.prompts
+                        : DEFAULT_STUDENT_CONFIG.prompts,
+                    uploadedDocs: Array.isArray(imported.uploadedDocs) ? imported.uploadedDocs : []
+                };
+                saveStandaloneConfig(studentConfig);
+                openManagerConfigModal();
+                applyActiveRoleUI();
+                showToast('Đã nhập thành công dữ liệu từ tệp sao lưu!');
+            } catch (err) {
+                showToast('Tệp JSON không hợp lệ, không thể nhập dữ liệu!');
+            } finally {
+                e.target.value = '';
+            }
+        });
+
+        window.saveManagerConfig = function() {
+            if (!isManagerUnlocked) return;
+
+            const newPass = document.getElementById('cfgNewPasscode').value.trim();
+            const confirmPass = document.getElementById('cfgConfirmPasscode').value.trim();
+            const passErrEl = document.getElementById('cfgPasscodeError');
+
+            if (newPass !== '' || confirmPass !== '') {
+                if (newPass.length < 4) {
+                    passErrEl.textContent = 'Mật mã mới phải có ít nhất 4 ký tự.';
+                    passErrEl.classList.remove('hidden');
+                    return;
+                }
+                if (newPass !== confirmPass) {
+                    passErrEl.textContent = 'Xác nhận mật mã mới không trùng khớp.';
+                    passErrEl.classList.remove('hidden');
+                    return;
+                }
+            }
+            passErrEl.classList.add('hidden');
+
+            const updatedPrompts = [];
+            for (let i = 0; i < 4; i++) {
+                const t = document.getElementById(`cfgPromptTitle${i}`).value.trim() || `Gợi ý #${i + 1}`;
+                const q = document.getElementById(`cfgPromptText${i}`).value.trim() || `Hãy hỗ trợ tôi nội dung #${i + 1}`;
+                updatedPrompts.push({ title: t, text: q });
+            }
+
+            const newConfig = {
+                title: document.getElementById('cfgStudentTitle').value.trim() || DEFAULT_STUDENT_CONFIG.title,
+                subtitle: document.getElementById('cfgStudentSubtitle').value.trim() || DEFAULT_STUDENT_CONFIG.subtitle,
+                description: document.getElementById('cfgStudentDesc').value.trim() || DEFAULT_STUDENT_CONFIG.description,
+                bannerEnabled: document.getElementById('cfgBannerEnabled').checked,
+                bannerText: document.getElementById('cfgBannerText').value.trim(),
+                prompts: updatedPrompts,
+                strictKnowledgeOnly: true,
+                uploadedDocs: JSON.parse(JSON.stringify(draftUploadedDocs)),
+                knowledgeBase: document.getElementById('cfgKnowledgeBase').value.trim(),
+                supportPhone: document.getElementById('cfgSupportPhone').value.trim() || DEFAULT_STUDENT_CONFIG.supportPhone,
+                supportHotline: document.getElementById('cfgSupportHotline').value.trim() || DEFAULT_STUDENT_CONFIG.supportHotline,
+                supportFanpage: document.getElementById('cfgSupportFanpage').value.trim() || DEFAULT_STUDENT_CONFIG.supportFanpage,
+                systemInstruction: document.getElementById('cfgStudentSystemPrompt').value.trim() || DEFAULT_STUDENT_CONFIG.systemInstruction,
+                managerPasscode: newPass !== '' ? newPass : (studentConfig.managerPasscode || 'admin123'),
+                updatedAt: Date.now()
+            };
+
+            studentConfig = newConfig;
+            saveStandaloneConfig(studentConfig);
+
+            applyActiveRoleUI();
+            closeManagerConfigModal();
+            showToast('Đã lưu độc lập cấu hình & kiến thức AI!');
+        };
+
+        window.resetStudentConfigToDefault = function() {
+            if (!isManagerUnlocked) return;
+            document.getElementById('cfgStudentTitle').value = DEFAULT_STUDENT_CONFIG.title;
+            document.getElementById('cfgStudentSubtitle').value = DEFAULT_STUDENT_CONFIG.subtitle;
+            document.getElementById('cfgStudentDesc').value = DEFAULT_STUDENT_CONFIG.description;
+            document.getElementById('cfgBannerEnabled').checked = DEFAULT_STUDENT_CONFIG.bannerEnabled;
+            document.getElementById('cfgBannerText').value = DEFAULT_STUDENT_CONFIG.bannerText;
+            document.getElementById('cfgKnowledgeBase').value = DEFAULT_STUDENT_CONFIG.knowledgeBase;
+            document.getElementById('cfgSupportPhone').value = DEFAULT_STUDENT_CONFIG.supportPhone;
+            document.getElementById('cfgSupportHotline').value = DEFAULT_STUDENT_CONFIG.supportHotline;
+            document.getElementById('cfgSupportFanpage').value = DEFAULT_STUDENT_CONFIG.supportFanpage;
+            document.getElementById('cfgStudentSystemPrompt').value = DEFAULT_STUDENT_CONFIG.systemInstruction;
+            draftUploadedDocs = [];
+            renderUploadedDocsList();
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`cfgPromptTitle${i}`).value = DEFAULT_STUDENT_CONFIG.prompts[i].title;
+                document.getElementById(`cfgPromptText${i}`).value = DEFAULT_STUDENT_CONFIG.prompts[i].text;
+            }
+            showToast('Đã điền lại giá trị mặc định. Nhấn "Lưu & Áp dụng ngay" để cập nhật.');
+        };
+
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            const toastMsg = document.getElementById('toastMessage');
+            toastMsg.textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3200);
+        }
+
+        // --- 3B. Document Upload & Text Extraction (PDF, DOCX, TXT, MD, CSV, JSON) ---
+        if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        function renderUploadedDocsList() {
+            const listEl = document.getElementById('uploadedDocsList');
+            const countEl = document.getElementById('uploadedDocsCount');
+            if (!listEl || !countEl) return;
+
+            countEl.textContent = `${draftUploadedDocs.length} tệp đã đính kèm`;
+
+            if (draftUploadedDocs.length === 0) {
+                listEl.innerHTML = '';
+                return;
+            }
+
+            listEl.innerHTML = draftUploadedDocs.map((docItem, idx) => `
+                <div class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-500/10 border border-indigo-200/80 dark:border-indigo-500/30 text-xs">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                            <i data-lucide="file-text" class="w-4 h-4"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(docItem.name)}</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(docItem.sizeLabel)} • ${docItem.content.length.toLocaleString('vi-VN')} ký tự</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="removeUploadedDoc(${idx})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors shrink-0" title="Xóa tài liệu này">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        window.removeUploadedDoc = function(index) {
+            draftUploadedDocs.splice(index, 1);
+            renderUploadedDocsList();
+            showToast('Đã gỡ tài liệu khỏi danh sách (nhớ nhấn Lưu để áp dụng).');
+        };
+
+        async function extractTextFromFile(file) {
+            const fileName = file.name.toLowerCase();
+
+            if (fileName.endsWith('.pdf')) {
+                if (!window.pdfjsLib) {
+                    throw new Error('Trình đọc PDF chưa sẵn sàng.');
+                }
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                let fullText = '';
+                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                    const page = await pdf.getPage(pageNum);
+                    const textContent = await page.getTextContent();
+                    const pageText = textContent.items.map(item => item.str).join(' ');
+                    fullText += `\n[Trang ${pageNum}]\n${pageText}`;
+                }
+                return fullText.trim();
+            }
+
+            if (fileName.endsWith('.docx')) {
+                if (!window.mammoth) {
+                    throw new Error('Trình đọc DOCX chưa sẵn sàng.');
+                }
+                const arrayBuffer = await file.arrayBuffer();
+                const result = await window.mammoth.extractRawText({ arrayBuffer });
+                return (result.value || '').trim();
+            }
+
+            // Plain text formats (.txt, .md, .csv, .json, .html)
+            return (await file.text()).trim();
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return `${bytes} B`;
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+            return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+        }
+
+        async function handleDocumentFilesUpload(files) {
+            if (!files || files.length === 0) return;
+            const progressEl = document.getElementById('docUploadProgress');
+            progressEl.classList.remove('hidden');
+
+            let addedCount = 0;
+            for (const file of Array.from(files)) {
+                try {
+                    const extractedText = await extractTextFromFile(file);
+                    if (!extractedText) {
+                        showToast(`Tệp "${file.name}" không có nội dung chữ để đọc.`);
+                        continue;
+                    }
+                    // Limit per-document text size to keep Firestore document well under 1MB
+                    const safeContent = extractedText.slice(0, 120000);
+                    const existingIdx = draftUploadedDocs.findIndex(d => d.name === file.name);
+                    const docPayload = {
+                        name: file.name,
+                        sizeLabel: formatFileSize(file.size),
+                        content: safeContent,
+                        uploadedAt: Date.now()
+                    };
+                    if (existingIdx >= 0) {
+                        draftUploadedDocs[existingIdx] = docPayload;
+                    } else {
+                        draftUploadedDocs.push(docPayload);
+                    }
+                    addedCount++;
+                } catch (err) {
+                    console.error('File extraction error:', err);
+                    showToast(`Không thể đọc tệp "${file.name}". Vui lòng kiểm tra định dạng!`);
+                }
+            }
+
+            progressEl.classList.add('hidden');
+            renderUploadedDocsList();
+            if (addedCount > 0) {
+                showToast(`Đã tải lên ${addedCount} tài liệu! Nhấn "Lưu & Áp dụng ngay" để cập nhật cho AI.`);
+            }
+        }
+
+        const docFileInput = document.getElementById('docFileInput');
+        const docDropzone = document.getElementById('docDropzone');
+
+        docFileInput.addEventListener('change', async (e) => {
+            await handleDocumentFilesUpload(e.target.files);
+            e.target.value = '';
+        });
+
+        docDropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            docDropzone.classList.add('border-indigo-500', 'bg-indigo-50/60', 'dark:bg-indigo-500/10');
+        });
+
+        docDropzone.addEventListener('dragleave', () => {
+            docDropzone.classList.remove('border-indigo-500', 'bg-indigo-50/60', 'dark:bg-indigo-500/10');
+        });
+
+        docDropzone.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            docDropzone.classList.remove('border-indigo-500', 'bg-indigo-50/60', 'dark:bg-indigo-500/10');
+            if (e.dataTransfer?.files) {
+                await handleDocumentFilesUpload(e.dataTransfer.files);
+            }
+        });
+
+        // --- 4. Markdown & Code Block Formatting ---
+        const renderer = new marked.Renderer();
+        renderer.code = function(code, language) {
+            const codeText = typeof code === 'object' ? code.text : code;
+            const codeLang = (typeof code === 'object' ? code.lang : language) || 'text';
+            
+            let highlighted = codeText;
+            try {
+                if (codeLang && hljs.getLanguage(codeLang)) {
+                    highlighted = hljs.highlight(codeText, { language: codeLang }).value;
+                } else {
+                    highlighted = hljs.highlightAuto(codeText).value;
+                }
+            } catch (e) {
+                console.warn('Highlight error:', e);
+            }
+
+            const uniqueId = 'code-' + Math.random().toString(36).substring(2, 9);
+            return `
+                <div class="code-block-wrapper">
+                    <div class="code-block-header">
+                        <span class="uppercase font-semibold tracking-wider">${escapeHtml(codeLang)}</span>
+                        <button type="button" onclick="copyCode('${uniqueId}', this)" class="flex items-center gap-1.5 text-slate-400 hover:text-white transition-colors py-1 px-2 rounded hover:bg-white/10">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                            <span>Sao chép</span>
+                        </button>
+                    </div>
+                    <pre><code id="${uniqueId}" class="hljs language-${escapeHtml(codeLang)}">${highlighted}</code></pre>
+                </div>
+            `;
+        };
+
+        marked.setOptions({
+            renderer: renderer,
+            breaks: true,
+            gfm: true
+        });
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, function(m) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+            });
+        }
+
+        window.copyCode = function(elementId, btnElement) {
+            const codeEl = document.getElementById(elementId);
+            if (!codeEl) return;
+
+            const textToCopy = codeEl.innerText;
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = textToCopy;
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.opacity = '0';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            
+            try {
+                document.execCommand('copy');
+                const originalHtml = btnElement.innerHTML;
+                btnElement.innerHTML = `
+                    <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span class="text-emerald-400">Đã chép!</span>
+                `;
+                setTimeout(() => {
+                    btnElement.innerHTML = originalHtml;
+                }, 2000);
+            } catch (err) {
+                console.error('Copy failed', err);
+            } finally {
+                document.body.removeChild(tempTextarea);
+            }
+        };
+
+        // --- 5. UI Helpers ---
+        function scrollToBottom() {
+            chatContainer.scrollTo({
+                top: chatContainer.scrollHeight,
+                behavior: 'smooth'
+            });
+        }
+
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+            sendBtn.disabled = this.value.trim() === '' || isGenerating;
+        });
+
+        messageInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if (!sendBtn.disabled) {
+                    chatForm.dispatchEvent(new Event('submit'));
+                }
+            }
+        });
+
+        window.useQuickPrompt = function(text) {
+            messageInput.value = text;
+            messageInput.dispatchEvent(new Event('input'));
+            chatForm.dispatchEvent(new Event('submit'));
+        };
+
+        function appendMessage(role, text, isError = false, animate = true) {
+            if (welcomeScreen && !welcomeScreen.classList.contains('hidden')) {
+                welcomeScreen.classList.add('hidden');
+            }
+
+            const isStudent = currentRole === 'student';
+            const userBubbleColor = isStudent
+                ? 'bg-gradient-to-br from-ueh-teal to-ueh-tealLight shadow-ueh-teal/20'
+                : 'bg-gradient-to-br from-ueh-orange to-ueh-orangeDark shadow-ueh-orange/20';
+            const botAvatarGradient = isStudent
+                ? 'from-ueh-teal via-ueh-tealLight to-ueh-orange shadow-ueh-teal/25'
+                : 'from-ueh-orange via-ueh-orangeLight to-ueh-teal shadow-ueh-orange/25';
+            const botIconName = isStudent ? 'graduation-cap' : 'shield-check';
+
+            const wrapper = document.createElement('div');
+            wrapper.className = `flex gap-3 sm:gap-4 ${animate ? 'message-animate' : ''} ${role === 'user' ? 'justify-end' : 'justify-start'}`;
+
+            if (role === 'user') {
+                wrapper.innerHTML = `
+                    <div class="max-w-[85%] sm:max-w-[75%] ${userBubbleColor} text-white px-4 py-3 rounded-2xl rounded-tr-sm shadow-sm text-sm sm:text-base whitespace-pre-wrap leading-relaxed">
+                        ${escapeHtml(text)}
+                    </div>
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center shrink-0 text-slate-600 dark:text-slate-300 font-semibold text-sm">
+                        <i data-lucide="user" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </div>
+                `;
+            } else {
+                const parsedContent = isError 
+                    ? `<p class="text-rose-600 dark:text-rose-400 flex items-center gap-2"><i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i> ${escapeHtml(text)}</p>` 
+                    : marked.parse(text);
+
+                wrapper.innerHTML = `
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr ${botAvatarGradient} flex items-center justify-center shrink-0 text-white shadow-md">
+                        <i data-lucide="${botIconName}" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </div>
+                    <div class="max-w-[85%] sm:max-w-[82%] bg-white dark:bg-slate-900 border ${isError ? 'border-rose-300 dark:border-rose-800' : 'border-slate-200 dark:border-slate-800'} px-4 py-3.5 sm:px-5 sm:py-4 rounded-2xl rounded-tl-sm shadow-sm text-sm sm:text-base markdown-body overflow-hidden">
+                        ${parsedContent}
+                    </div>
+                `;
+            }
+
+            messagesList.appendChild(wrapper);
+            lucide.createIcons();
+            scrollToBottom();
+        }
+
+        function showTypingIndicator() {
+            const isStudent = currentRole === 'student';
+            const botAvatarGradient = isStudent
+                ? 'from-ueh-teal via-ueh-tealLight to-ueh-orange shadow-ueh-teal/25'
+                : 'from-ueh-orange via-ueh-orangeLight to-ueh-teal shadow-ueh-orange/25';
+            const botIconName = isStudent ? 'graduation-cap' : 'shield-check';
+            const dotColorClass = isStudent ? 'bg-ueh-teal' : 'bg-ueh-orange';
+
+            const typingEl = document.createElement('div');
+            typingEl.id = 'typingIndicator';
+            typingEl.className = 'flex gap-3 sm:gap-4 justify-start message-animate';
+            typingEl.innerHTML = `
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr ${botAvatarGradient} flex items-center justify-center shrink-0 text-white shadow-md">
+                    <i data-lucide="${botIconName}" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                </div>
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3.5 rounded-2xl rounded-tl-sm shadow-sm flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full ${dotColorClass} typing-dot"></span>
+                    <span class="w-2 h-2 rounded-full ${dotColorClass} typing-dot"></span>
+                    <span class="w-2 h-2 rounded-full ${dotColorClass} typing-dot"></span>
+                </div>
+            `;
+            messagesList.appendChild(typingEl);
+            lucide.createIcons();
+            scrollToBottom();
+        }
+
+        function removeTypingIndicator() {
+            const typingEl = document.getElementById('typingIndicator');
+            if (typingEl) typingEl.remove();
+        }
+
+        // --- 6. Integrated AI Engine (Gemini API + Embedded Standalone Knowledge Engine) ---
+        function normalizeVietnamese(str) {
+            return String(str || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd')
+                .replace(/[^a-z0-9\s]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function buildDsaFallbackReply() {
+            const phone = (studentConfig.supportPhone || DEFAULT_STUDENT_CONFIG.supportPhone).trim();
+            const hotline = (studentConfig.supportHotline || DEFAULT_STUDENT_CONFIG.supportHotline).trim();
+            const fanpage = (studentConfig.supportFanpage || DEFAULT_STUDENT_CONFIG.supportFanpage).trim();
+
+            return `Xin lỗi bạn, hiện tại nội dung bạn hỏi **chưa có trong dữ liệu tra cứu chính thức** của hệ thống.\n\nĐể được hỗ trợ nhanh chóng và chính xác nhất, bạn vui lòng liên hệ trực tiếp **Phòng Chăm sóc và Hỗ trợ người học (DSA)** qua các kênh sau:\n- 📞 **Số điện thoại trực tiếp:** ${phone}\n- ☎️ **Tổng đài hỗ trợ:** ${hotline}\n- 💬 **Kênh chat Fanpage DSA:** ${fanpage}`;
+        }
+
+        function queryEmbeddedKnowledgeEngine(userQuery, roleAtRequest) {
+            if (roleAtRequest === 'manager') {
+                return `Tôi đã ghi nhận yêu cầu quản trị: **"${userQuery}"**.\n\nBạn có thể nhấn nút **Cấu hình SV** ở thanh công cụ phía trên để tải tài liệu lên, cập nhật kho kiến thức cho sinh viên hoặc chỉnh sửa thông báo ghim trên hệ thống.`;
+            }
+
+            const manualKb = (studentConfig.knowledgeBase || '').trim();
+            const docs = Array.isArray(studentConfig.uploadedDocs) ? studentConfig.uploadedDocs : [];
+
+            const rawSections = [];
+            docs.forEach(d => {
+                const chunks = String(d.content || '').split(/\n{2,}|(?=\n\d+[\.\)]\s)/);
+                chunks.forEach(c => {
+                    if (c.trim()) rawSections.push({ source: d.name, text: c.trim() });
+                });
+            });
+            if (manualKb) {
+                const manualChunks = manualKb.split(/\n+|(?=\d+[\.\)]\s)/);
+                manualChunks.forEach(c => {
+                    if (c.trim()) rawSections.push({ source: 'Quy định & Thông tin DSA', text: c.trim() });
+                });
+            }
+
+            if (rawSections.length === 0) {
+                return buildDsaFallbackReply();
+            }
+
+            const stopWords = new Set(['la', 'gi', 'nhu', 'the', 'nao', 'cho', 'toi', 'hoi', 've', 'cua', 'va', 'cac', 'co', 'duoc', 'khong', 'trong', 'tai', 'de', 'lam', 'sao', 'xin', 'biet', 'thong', 'tin']);
+            const queryTokens = normalizeVietnamese(userQuery)
+                .split(' ')
+                .filter(w => w.length >= 2 && !stopWords.has(w));
+
+            // Direct contact inquiry check
+            const normQuery = normalizeVietnamese(userQuery);
+            if (normQuery.includes('lien he') || normQuery.includes('tong dai') || normQuery.includes('fanpage') || normQuery.includes('so dien thoai') || normQuery.includes('hotline')) {
+                const phone = (studentConfig.supportPhone || DEFAULT_STUDENT_CONFIG.supportPhone).trim();
+                const hotline = (studentConfig.supportHotline || DEFAULT_STUDENT_CONFIG.supportHotline).trim();
+                const fanpage = (studentConfig.supportFanpage || DEFAULT_STUDENT_CONFIG.supportFanpage).trim();
+                return `Thông tin liên hệ hỗ trợ chính thức của **Phòng Chăm sóc và Hỗ trợ người học (DSA)**:\n- 📞 **Số điện thoại trực tiếp:** ${phone}\n- ☎️ **Tổng đài hỗ trợ:** ${hotline}\n- 💬 **Kênh chat Fanpage DSA:** ${fanpage}`;
+            }
+
+            if (queryTokens.length === 0) {
+                return buildDsaFallbackReply();
+            }
+
+            const scored = rawSections.map(sec => {
+                const normText = normalizeVietnamese(sec.text);
+                let hits = 0;
+                queryTokens.forEach(tok => {
+                    if (normText.includes(tok)) hits += 1;
+                });
+                const ratio = hits / queryTokens.length;
+                return { ...sec, hits, ratio };
+            }).filter(item => item.hits >= 1 && item.ratio >= 0.35)
+              .sort((a, b) => b.ratio - a.ratio || b.hits - a.hits);
+
+            if (scored.length === 0) {
+                return buildDsaFallbackReply();
+            }
+
+            const topMatches = scored.slice(0, 3);
+            const formattedAnswers = topMatches.map(m => `- ${m.text}`).join('\n');
+            return `Dựa trên dữ liệu chính thức từ **DSA UEH**, dưới đây là thông tin liên quan đến câu hỏi của bạn:\n\n${formattedAnswers}`;
+        }
+
+        function buildStudentSystemInstruction() {
+            const manualKb = (studentConfig.knowledgeBase || '').trim();
+            const docs = Array.isArray(studentConfig.uploadedDocs) ? studentConfig.uploadedDocs : [];
+            const docsKb = docs.map((d, i) => `--- TÀI LIỆU #${i + 1}: ${d.name} ---\n${d.content}`).join('\n\n');
+            const combinedKb = [docsKb, manualKb].filter(Boolean).join('\n\n');
+
+            const phone = (studentConfig.supportPhone || DEFAULT_STUDENT_CONFIG.supportPhone).trim();
+            const hotline = (studentConfig.supportHotline || DEFAULT_STUDENT_CONFIG.supportHotline).trim();
+            const fanpage = (studentConfig.supportFanpage || DEFAULT_STUDENT_CONFIG.supportFanpage).trim();
+
+            return `${studentConfig.systemInstruction}
+
+=== NGUYÊN TẮC TRA CỨU NGHIÊM NGẶT (BẮT BUỘC TUÂN THỦ 100%) ===
+1. Bạn CHỈ ĐƯỢC PHÉP trả lời dựa trên nội dung có trong "KHO DỮ LIỆU CHÍNH THỨC" dưới đây (bao gồm các tài liệu đã tải lên và ghi chú nội bộ do Quản lý cung cấp).
+2. TUYỆT ĐỐI KHÔNG sử dụng kiến thức bên ngoài, không tự suy đoán, không mở rộng hoặc bịa đặt thông tin không được nhắc đến trong kho dữ liệu.
+3. Nếu câu hỏi của người dùng nằm ngoài phạm vi "KHO DỮ LIỆU CHÍNH THỨC" hoặc kho dữ liệu chưa có thông tin để trả lời, bạn PHẢI từ chối trả lời nội dung đó một cách lịch sự và hiển thị đầy đủ các kênh liên hệ hỗ trợ trực tiếp của DSA sau đây (định dạng Markdown rõ ràng):
+- 📞 **Số điện thoại trực tiếp:** ${phone}
+- ☎️ **Tổng đài hỗ trợ:** ${hotline}
+- 💬 **Kênh chat Fanpage DSA:** ${fanpage}
+
+=== KHO DỮ LIỆU CHÍNH THỨC ===
+${combinedKb || '(Hiện chưa có dữ liệu nào được Quản lý cung cấp — Mọi câu hỏi đều phải chuyển hướng sang thông tin liên hệ DSA ở trên)'}`;
+        }
+
+        async function fetchGeminiResponse(contents, roleAtRequest) {
+            const activeSystemInstruction = roleAtRequest === 'student'
+                ? buildStudentSystemInstruction()
+                : MANAGER_PROFILE.systemInstruction;
+
+            const endpointUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${INTEGRATED_GEMINI_KEY}`;
+
+            const payload = {
+                contents: contents,
+                systemInstruction: {
+                    parts: [{ text: activeSystemInstruction }]
+                },
+                generationConfig: {
+                    temperature: roleAtRequest === 'student' ? 0.1 : 0.7
+                }
+            };
+
+            const lastUserMsg = contents[contents.length - 1]?.parts?.[0]?.text || '';
+            const delays = [800, 1600];
+
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(endpointUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        if (response.status === 429 || response.status >= 500) {
+                            throw new Error(`HTTP_${response.status}`);
+                        }
+                        // Automatically switch to Embedded Knowledge AI Engine on external hosts without proxy key
+                        return queryEmbeddedKnowledgeEngine(lastUserMsg, roleAtRequest);
+                    }
+
+                    const result = await response.json();
+                    const candidate = result.candidates?.[0];
+                    const responseText = candidate?.content?.parts?.[0]?.text;
+
+                    if (responseText) {
+                        return responseText;
+                    }
+                    return queryEmbeddedKnowledgeEngine(lastUserMsg, roleAtRequest);
+                } catch (error) {
+                    if (attempt === delays.length) {
+                        return queryEmbeddedKnowledgeEngine(lastUserMsg, roleAtRequest);
+                    }
+                    await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+                }
+            }
+        }
+
+        // --- 7. Form Submit Handler ---
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const userText = messageInput.value.trim();
+            if (!userText || isGenerating) return;
+
+            const activeRole = currentRole;
+
+            // Reset input
+            messageInput.value = '';
+            messageInput.style.height = 'auto';
+            isGenerating = true;
+            sendBtn.disabled = true;
+
+            // Add user message to UI and active role history
+            appendMessage('user', userText);
+            chatHistories[activeRole].push({
+                role: 'user',
+                parts: [{ text: userText }]
+            });
+            saveStandaloneChats();
+
+            // Show typing indicator
+            showTypingIndicator();
+
+            try {
+                const aiReply = await fetchGeminiResponse(chatHistories[activeRole], activeRole);
+                removeTypingIndicator();
+                if (currentRole === activeRole) {
+                    appendMessage('model', aiReply);
+                }
+                
+                chatHistories[activeRole].push({
+                    role: 'model',
+                    parts: [{ text: aiReply }]
+                });
+                saveStandaloneChats();
+            } catch (error) {
+                removeTypingIndicator();
+                const fallbackReply = queryEmbeddedKnowledgeEngine(userText, activeRole);
+                if (currentRole === activeRole) {
+                    appendMessage('model', fallbackReply);
+                }
+                chatHistories[activeRole].push({
+                    role: 'model',
+                    parts: [{ text: fallbackReply }]
+                });
+                saveStandaloneChats();
+            } finally {
+                isGenerating = false;
+                sendBtn.disabled = messageInput.value.trim() === '';
+                messageInput.focus();
+            }
+        });
+
+        // --- 8. Clear History Modal Logic ---
+        clearChatBtn.addEventListener('click', () => {
+            if (chatHistories[currentRole].length === 0) return;
+            confirmModal.classList.remove('hidden');
+            confirmModal.classList.add('flex');
+        });
+
+        cancelClearBtn.addEventListener('click', () => {
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+        });
+
+        confirmClearBtn.addEventListener('click', () => {
+            chatHistories[currentRole] = [];
+            saveStandaloneChats();
+            Array.from(messagesList.children).forEach(child => {
+                if (child.id !== 'welcomeScreen') {
+                    child.remove();
+                }
+            });
+            welcomeScreen.classList.remove('hidden');
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+        });
+
+        confirmModal.addEventListener('click', (e) => {
+            if (e.target === confirmModal) {
+                confirmModal.classList.add('hidden');
+                confirmModal.classList.remove('flex');
+            }
+        });
+
+        // Start Standalone App Immediately
+        loadStandaloneState();
+    </script>
+</body>
+</html>
