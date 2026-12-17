@@ -708,6 +708,25 @@
                         </button>
                         <input type="file" id="importConfigInput" accept=".json" class="hidden" />
                     </div>
+                    <div id="serverStatusCard" class="p-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                                <i data-lucide="server" class="w-4 h-4 text-indigo-500"></i>
+                                <span>Quản lý Server & Dữ liệu (server.js)</span>
+                            </span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="refreshServerStatus()" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                                    Kiểm tra
+                                </button>
+                                <a id="serverBackupLink" href="/api/backup" class="hidden px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">
+                                    Tải Backup Server
+                                </a>
+                            </div>
+                        </div>
+                        <p id="serverStatusText" class="text-[11px] text-slate-600 dark:text-slate-400">
+                            Đang kiểm tra kết nối Server...
+                        </p>
+                    </div>
                     <div class="pt-1 space-y-2">
                         <div>
                             <label for="cfgAppsScriptUrl" class="block text-[11px] font-bold text-emerald-700 dark:text-emerald-300 mb-1">
@@ -1514,16 +1533,34 @@ function doPost(e) {
                 return appendMandatoryDsaFooter(kbAnswer);
             }
 
-            // Tier 3: Gemini AI (gemini-3-flash-preview) using Admin's integrated API Key without student login
+            // Tier 3: Gemini AI (gemini-3-flash-preview) — prefer Server Proxy (/api/gemini) so API key stays private, fallback to client key
             const activeApiKey = (studentConfig.geminiApiKey || INTEGRATED_GEMINI_KEY || '').trim();
+            const canUseServerProxy = window.location.protocol.startsWith('http') && !window.location.hostname.includes('github.io');
+            const payload = {
+                contents: contents,
+                systemInstruction: { parts: [{ text: buildStudentSystemInstruction() }] },
+                generationConfig: { temperature: 0.35 }
+            };
+
+            if (canUseServerProxy) {
+                try {
+                    const serverRes = await fetch('/api/gemini', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (serverRes.ok) {
+                        const data = await serverRes.json();
+                        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (text && text.trim()) {
+                            return appendMandatoryDsaFooter(text.trim());
+                        }
+                    }
+                } catch (err) {}
+            }
+
             if (activeApiKey) {
                 const endpointUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(activeApiKey)}`;
-                const payload = {
-                    contents: contents,
-                    systemInstruction: { parts: [{ text: buildStudentSystemInstruction() }] },
-                    generationConfig: { temperature: 0.35 }
-                };
-
                 const delays = [800, 1600, 3200];
                 for (let attempt = 0; attempt <= delays.length; attempt++) {
                     try {
@@ -2073,7 +2110,31 @@ function doPost(e) {
             const modal = document.getElementById('managerConfigModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            refreshServerStatus();
             if (window.lucide) lucide.createIcons();
+        }
+
+        async function refreshServerStatus() {
+            const statusText = document.getElementById('serverStatusText');
+            const backupLink = document.getElementById('serverBackupLink');
+            if (!statusText) return;
+            if (!window.location.protocol.startsWith('http') || window.location.hostname.includes('github.io')) {
+                statusText.textContent = 'Đang chạy chế độ tĩnh (file:// hoặc GitHub Pages). Chạy "node server.js" hoặc deploy lên Render/Railway để bật Server quản lý.';
+                if (backupLink) backupLink.classList.add('hidden');
+                return;
+            }
+            try {
+                const res = await fetch('/api/server-status', { cache: 'no-store' });
+                if (!res.ok) throw new Error('offline');
+                const data = await res.json();
+                if (backupLink) backupLink.classList.remove('hidden');
+                const keyBadge = data.hasGeminiKey ? `✅ Đã có Gemini Key (${data.keySource})` : '⚠️ Chưa có Gemini Key trên Server';
+                statusText.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400 font-semibold">● Server Online</span> (RAM: ${data.memoryMB}MB • Uptime: ${data.uptimeSeconds}s) — ${keyBadge} • Dữ liệu: <strong>${data.stats?.qaCount || 0}</strong> kịch bản, <strong>${data.stats?.docsCount || 0}</strong> tài liệu, <strong>${data.stats?.eventsCount || 0}</strong> sự kiện.`;
+                updateCloudBadge('Đã kết nối Server (server.js): Mọi SV tự động nhận dữ liệu & AI', true);
+            } catch (e) {
+                statusText.textContent = 'Không tìm thấy Server Node.js tại địa chỉ hiện tại (đang dùng lưu trữ trình duyệt).';
+                if (backupLink) backupLink.classList.add('hidden');
+            }
         }
 
         function closeManagerConfigModal() {
@@ -2283,11 +2344,16 @@ function doPost(e) {
 
             try {
                 if (window.location.protocol.startsWith('http') && !window.location.hostname.includes('github.io')) {
-                    await fetch(SHARED_SERVER_API, {
+                    const srvRes = await fetch(SHARED_SERVER_API, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(studentConfig)
                     });
+                    if (srvRes.ok) {
+                        cloudSaved = true;
+                        isCloudReady = true;
+                        updateCloudBadge('Đã lưu & đồng bộ qua Server: Mọi SV tự động nhận dữ liệu & AI', true);
+                    }
                 }
             } catch (e) {}
 
