@@ -214,13 +214,107 @@
         .message-animate {
             animation: fadeInSlideUp 0.25s ease-out forwards;
         }
+
+        /* === Seasonal & Annual Event Effects === */
+        #seasonalEffectsCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 60;
+        }
+
+        /* Christmas / Noel String Lights */
+        .seasonal-lights-bar {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 18px;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 35;
+        }
+        .seasonal-light-bulb {
+            width: 8px;
+            height: 11px;
+            border-radius: 50% 50% 60% 60%;
+            position: relative;
+            margin-top: 3px;
+            animation: bulbTwinkle 1.8s infinite ease-in-out alternate;
+        }
+        .seasonal-light-bulb::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: 2px;
+            width: 4px;
+            height: 3px;
+            background: #334155;
+            border-radius: 1px;
+        }
+        @keyframes bulbTwinkle {
+            0% { opacity: 0.45; transform: scale(0.92); filter: brightness(0.85); }
+            100% { opacity: 1; transform: scale(1.08); filter: brightness(1.25); }
+        }
+
+        /* Seasonal Theme Body Accents */
+        body.theme-christmas .ueh-ambient-bg,
+        body.theme-christmas.ueh-ambient-bg {
+            background-image:
+                radial-gradient(at 0% 0%, rgba(220, 38, 38, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(22, 163, 74, 0.09) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(234, 179, 8, 0.06) 0px, transparent 50%);
+        }
+        .dark body.theme-christmas.ueh-ambient-bg {
+            background-image:
+                radial-gradient(at 0% 0%, rgba(220, 38, 38, 0.16) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(22, 163, 74, 0.16) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(234, 179, 8, 0.10) 0px, transparent 50%);
+        }
+
+        body.theme-tet.ueh-ambient-bg {
+            background-image:
+                radial-gradient(at 0% 0%, rgba(225, 29, 72, 0.09) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(245, 158, 11, 0.11) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(239, 68, 68, 0.07) 0px, transparent 50%);
+        }
+        body.theme-valentine.ueh-ambient-bg {
+            background-image:
+                radial-gradient(at 0% 0%, rgba(244, 63, 94, 0.09) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.09) 0px, transparent 50%);
+        }
+        body.theme-midautumn.ueh-ambient-bg {
+            background-image:
+                radial-gradient(at 0% 0%, rgba(245, 158, 11, 0.11) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(234, 88, 12, 0.09) 0px, transparent 50%);
+        }
+        body.theme-halloween.ueh-ambient-bg {
+            background-image:
+                radial-gradient(at 0% 0%, rgba(249, 115, 22, 0.11) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(126, 34, 206, 0.10) 0px, transparent 50%);
+        }
+        body.theme-summer.ueh-ambient-bg {
+            background-image:
+                radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.11) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(250, 204, 21, 0.11) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(34, 197, 94, 0.07) 0px, transparent 50%);
+        }
     </style>
 </head>
 <body class="ueh-ambient-bg bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
+    <!-- Fullscreen Seasonal Particle Canvas (Non-blocking) -->
+    <canvas id="seasonalEffectsCanvas" aria-hidden="true"></canvas>
 
     <!-- Header (Sticky Top so page scrolls freely) -->
     <header class="sticky top-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-ueh-teal/15 dark:border-ueh-tealLight/20 px-3 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-2 z-30 shrink-0">
-        <div class="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-ueh-teal via-ueh-orange to-ueh-tealLight ueh-gradient-animate"></div>
+        <div id="headerAccentLine" class="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-ueh-teal via-ueh-orange to-ueh-tealLight ueh-gradient-animate"></div>
+        <!-- Festive String Lights (Shown for Noel & compatible events) -->
+        <div id="seasonalLightsBar" class="seasonal-lights-bar hidden" aria-hidden="true"></div>
 
         <div class="flex items-center gap-3">
             <div id="headerLogoBg" ondblclick="openAdminGate()" title="Nhấp đúp để mở khu vực Quản trị (Admin)" class="cursor-pointer w-10 h-10 rounded-2xl bg-gradient-to-tr from-ueh-teal via-ueh-tealLight to-ueh-orange ueh-gradient-animate ueh-logo-pulse flex items-center justify-center text-white transition-all select-none">
@@ -269,6 +363,18 @@
                 <span>Kết thúc</span>
             </button>
 
+            <!-- Seasonal Effect Toggle Button (Shown when an annual event is active) -->
+            <button type="button" id="seasonalToggleBtn" onclick="toggleUserSeasonalMute()" title="Bật/Tắt hiệu ứng sự kiện" class="hidden px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 text-rose-600 dark:text-rose-300 border border-rose-200/70 dark:border-rose-500/30 transition-all items-center gap-1.5 text-xs font-semibold">
+                <span id="seasonalToggleIcon">❄️</span>
+                <span id="seasonalToggleLabel" class="hidden md:inline">Noel</span>
+            </button>
+
+            <!-- Background Music Toggle Button -->
+            <button type="button" id="bgmToggleBtn" onclick="toggleBackgroundMusic()" title="Bật/Tắt nhạc nền nhẹ" class="hidden px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-teal-50 dark:bg-slate-800 dark:hover:bg-teal-500/20 text-slate-700 hover:text-ueh-teal dark:text-slate-200 dark:hover:text-teal-300 border border-slate-200/80 dark:border-slate-700 transition-all items-center gap-1.5 text-xs font-semibold">
+                <span id="bgmToggleIcon">🎵</span>
+                <span id="bgmToggleLabel" class="hidden lg:inline">Nhạc nền</span>
+            </button>
+
             <!-- Theme Toggle Button -->
             <button type="button" id="themeToggleBtn" title="Chuyển đổi giao diện Sáng/Tối" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
                 <i data-lucide="moon" id="moonIcon" class="w-4 h-4 block dark:hidden"></i>
@@ -285,6 +391,20 @@
                 UEH DSA
             </span>
             <p id="studentAnnouncementText" class="font-medium leading-snug flex-1"></p>
+        </div>
+    </div>
+
+    <!-- Seasonal Event Greeting Banner (Auto-shown when active event has greeting) -->
+    <div id="seasonalEventBanner" class="hidden bg-gradient-to-r from-rose-500/10 via-emerald-500/10 to-amber-500/10 border-b border-rose-200/60 dark:border-rose-500/30 px-4 py-2 sm:px-6 shrink-0 z-20">
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 min-w-0">
+                <span id="seasonalEventBadge" class="px-2 py-0.5 rounded-md bg-rose-600 text-white font-bold text-[11px] shrink-0 shadow-sm flex items-center gap-1">
+                    <span id="seasonalEventEmoji">🎄</span>
+                    <span id="seasonalEventName">Sự kiện</span>
+                </span>
+                <p id="seasonalEventGreetingText" class="font-medium text-slate-700 dark:text-slate-200 truncate"></p>
+            </div>
+            <span id="seasonalEventDateTag" class="text-[11px] text-slate-500 dark:text-slate-400 shrink-0 hidden sm:inline"></span>
         </div>
     </div>
 
@@ -591,15 +711,110 @@
                     <div class="pt-1 space-y-2">
                         <div>
                             <label for="cfgAppsScriptUrl" class="block text-[11px] font-bold text-emerald-700 dark:text-emerald-300 mb-1">
-                                Link Google Sheets Apps Script (Khuyên dùng — đồng bộ 100% qua Google Sheet của bạn)
+                                Link Google Sheets Apps Script (Khuyên dùng — đồng bộ 100% API Key & dữ liệu cho mọi người dùng)
                             </label>
                             <input type="text" id="cfgAppsScriptUrl" placeholder="Dán link Web App https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-emerald-300/80 dark:border-slate-700 text-xs font-mono focus:border-emerald-500 focus:outline-none" />
+                            <details class="mt-1.5 text-[11px] text-slate-600 dark:text-slate-400">
+                                <summary class="cursor-pointer font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">Hướng dẫn tạo link Google Sheet đồng bộ miễn phí trong 1 phút (để mọi người dùng tự nhận API Key)</summary>
+                                <div class="mt-1.5 p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 space-y-1.5">
+                                    <p>1. Tạo 1 Google Sheet mới → chọn <strong>Tiện ích mở rộng (Extensions) → Apps Script</strong>.</p>
+                                    <p>2. Dán đoạn mã dưới đây, chọn <strong>Triển khai (Deploy) → Tùy chọn triển khai mới → Ứng dụng web (Web app)</strong>, quyền truy cập chọn <strong>Bất kỳ ai (Anyone)</strong> → dán URL vào ô trên và bấm <strong>Xuất bản tệp index.html đồng bộ</strong> 1 lần duy nhất:</p>
+                                    <pre class="p-2 rounded bg-slate-900 text-emerald-300 text-[10px] overflow-x-auto select-all">function doGet() {
+  var val = PropertiesService.getScriptProperties().getProperty('CFG') || '{}';
+  return ContentService.createTextOutput(val).setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e) {
+  var body = JSON.parse(e.postData.contents || '{}');
+  if (body.config) PropertiesService.getScriptProperties().setProperty('CFG', JSON.stringify(body.config));
+  return ContentService.createTextOutput('{"ok":true}').setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                                </div>
+                            </details>
                         </div>
                         <div>
                             <label for="cfgCustomFirebaseJson" class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
                                 Hoặc Cấu hình Firebase Đám mây (Tùy chọn)
                             </label>
                             <textarea id="cfgCustomFirebaseJson" rows="2" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-mono focus:border-ueh-teal focus:outline-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-slate-200 dark:border-slate-800" />
+
+                <!-- Section 7: Annual Events & Seasonal Effects Scheduler -->
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+                            <i data-lucide="calendar-sparkles" class="w-4 h-4"></i>
+                            7. Lịch Sự Kiện Trong Năm & Hiệu Ứng Tự Động
+                        </h4>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="restoreDefaultAnnualEvents()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+                                Nạp lịch lễ mẫu
+                            </button>
+                            <button type="button" onclick="addAnnualEventRow()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm flex items-center gap-1 transition-colors">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                <span>Thêm sự kiện</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-800/60 flex flex-wrap items-center justify-between gap-2">
+                        <label class="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-100 cursor-pointer">
+                            <input type="checkbox" id="cfgSeasonalEnabled" class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500" />
+                            <span>Tự động bật hiệu ứng & lời chúc theo lịch sự kiện trong năm</span>
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <span id="cfgActiveEventStatus" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-700 text-rose-700 dark:text-rose-300">
+                                Đang kiểm tra lịch...
+                            </span>
+                            <button type="button" id="cfgStopPreviewBtn" onclick="stopSeasonalPreview()" class="hidden px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-100 hover:bg-amber-200 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200 transition-colors">
+                                Tắt xem thử
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                        Trang sẽ tự động kiểm tra ngày hiện tại và chuyển hiệu ứng tương ứng (Noel, Tết, Valentine, Trung thu, Halloween, Sự kiện UEH...). Bật <strong>"Lặp lại hàng năm"</strong> để tự áp dụng mỗi năm không cần cài lại.
+                    </p>
+
+                    <div id="annualEventsList" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
+
+                    <!-- Background Music Settings -->
+                    <div class="p-3.5 rounded-xl bg-teal-50/60 dark:bg-teal-950/25 border border-teal-200/80 dark:border-teal-800/60 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label class="flex items-center gap-2 text-xs font-bold text-ueh-tealDark dark:text-teal-300 cursor-pointer">
+                                <input type="checkbox" id="cfgBgmEnabled" class="w-4 h-4 rounded text-ueh-teal focus:ring-ueh-teal" />
+                                <span>🎵 Bật nhạc nền nhẹ nhàng (Sinh viên có nút bật/tắt trên thanh tiêu đề)</span>
+                            </label>
+                            <button type="button" onclick="previewBackgroundMusic()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-ueh-teal hover:bg-ueh-tealDark text-white transition-colors">
+                                Nghe thử / Dừng
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="cfgBgmPreset" class="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Chế độ giai điệu</label>
+                                <select id="cfgBgmPreset" onchange="toggleCustomBgmUrlVisibility()" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:border-ueh-teal focus:outline-none">
+                                    <option value="auto">✨ Tự động đổi nhạc theo sự kiện (Noel, Tết, Hè...)</option>
+                                    <option value="christmas">🎄 Nhạc Noel nhẹ nhàng (Hộp nhạc êm dịu)</option>
+                                    <option value="tet">🌸 Nhạc Xuân / Tết dịu nhẹ</option>
+                                    <option value="summer">☀️ Nhạc Mùa hè Acoustic êm ái</option>
+                                    <option value="halloween">🎃 Nhạc Halloween huyền bí nhẹ</option>
+                                    <option value="lofi">🎧 Nhạc Lo-fi học tập thư giãn</option>
+                                    <option value="custom">🔗 Dùng link file nhạc (.mp3 / .ogg) tự chọn</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="cfgBgmVolume" class="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                    Âm lượng mặc định: <span id="cfgBgmVolumeLabel" class="font-bold text-ueh-teal">25%</span>
+                                </label>
+                                <input type="range" id="cfgBgmVolume" min="5" max="100" step="5" value="25" oninput="updateBgmVolumeLabel(this.value)" class="w-full accent-teal-600 cursor-pointer" />
+                            </div>
+                        </div>
+                        <div id="cfgBgmCustomUrlWrap" class="hidden">
+                            <label for="cfgBgmCustomUrl" class="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">Link file nhạc nền (URL trực tiếp .mp3 / .ogg)</label>
+                            <input type="url" id="cfgBgmCustomUrl" placeholder="https://example.com/nhac-nen-nhe.mp3" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:border-ueh-teal focus:outline-none" />
                         </div>
                     </div>
                 </div>
@@ -708,6 +923,97 @@
         const INTEGRATED_GEMINI_KEY = "";
         const INTEGRATED_APPS_SCRIPT_URL = "";
 
+        const DEFAULT_ANNUAL_EVENTS = [
+            {
+                id: "evt_noel",
+                name: "Giáng sinh (Noel)",
+                enabled: true,
+                startDate: "2026-12-01",
+                endDate: "2026-12-27",
+                repeatYearly: true,
+                effect: "christmas",
+                intensity: "medium",
+                greeting: "Giáng sinh an lành & ấm áp cùng UEH - DSA! Chúc bạn mùa thi thật nhiều năng lượng 🎄❄️"
+            },
+            {
+                id: "evt_newyear",
+                name: "Chào Năm Mới (Tết Dương lịch)",
+                enabled: true,
+                startDate: "2026-12-28",
+                endDate: "2027-01-05",
+                repeatYearly: true,
+                effect: "newyear",
+                intensity: "medium",
+                greeting: "Chúc mừng Năm Mới! Khởi đầu hành trình mới thật rực rỡ cùng UEH ✨🎉"
+            },
+            {
+                id: "evt_tet",
+                name: "Tết Nguyên Đán",
+                enabled: true,
+                startDate: "2027-02-01",
+                endDate: "2027-02-15",
+                repeatYearly: false,
+                effect: "tet",
+                intensity: "medium",
+                greeting: "Chúc mừng Năm Mới An Khang Thịnh Vượng - Vạn Sự Như Ý 🌸🌼"
+            },
+            {
+                id: "evt_8march",
+                name: "Quốc tế Phụ nữ 8/3",
+                enabled: true,
+                startDate: "2026-03-06",
+                endDate: "2026-03-09",
+                repeatYearly: true,
+                effect: "blossom",
+                intensity: "low",
+                greeting: "Chúc mừng ngày Quốc tế Phụ nữ 8/3! Gửi ngàn lời chúc tốt đẹp đến các UEHer 🌷"
+            },
+            {
+                id: "evt_summer",
+                name: "Mùa Hè Rực Rỡ (Nghỉ hè & Mùa hè xanh)",
+                enabled: true,
+                startDate: "2026-06-01",
+                endDate: "2026-08-15",
+                repeatYearly: true,
+                effect: "summer",
+                intensity: "medium",
+                greeting: "Chào Mùa Hè UEH rực rỡ! Chúc các bạn một mùa hè năng động & tràn đầy nhiệt huyết ☀️🌿"
+            },
+            {
+                id: "evt_midautumn",
+                name: "Tết Trung Thu",
+                enabled: true,
+                startDate: "2026-09-20",
+                endDate: "2026-09-28",
+                repeatYearly: false,
+                effect: "midautumn",
+                intensity: "medium",
+                greeting: "Vui Tết Trung Thu đoàn viên & ấm áp cùng DSA - UEH 🏮🌕"
+            },
+            {
+                id: "evt_halloween",
+                name: "Halloween",
+                enabled: true,
+                startDate: "2026-10-28",
+                endDate: "2026-11-01",
+                repeatYearly: true,
+                effect: "halloween",
+                intensity: "low",
+                greeting: "Happy Halloween cùng UEH - DSA! 🎃"
+            },
+            {
+                id: "evt_20nov",
+                name: "Ngày Nhà giáo Việt Nam 20/11",
+                enabled: true,
+                startDate: "2026-11-18",
+                endDate: "2026-11-21",
+                repeatYearly: true,
+                effect: "blossom",
+                intensity: "low",
+                greeting: "Tri ân Ngày Nhà giáo Việt Nam 20/11 - Kính chúc quý Thầy Cô UEH luôn mạnh khỏe và hạnh phúc 💐"
+            }
+        ];
+
         const DEFAULT_STUDENT_CONFIG = {
             title: "Trợ lý Sinh viên UEH - DSA",
             subtitle: "Tra cứu thông tin & Hỗ trợ sinh viên UEH",
@@ -745,15 +1051,21 @@
             geminiApiKey: INTEGRATED_GEMINI_KEY,
             appsScriptUrl: INTEGRATED_APPS_SCRIPT_URL,
             customFirebaseConfig: "",
-            managerPasscode: "admin123"
+            managerPasscode: "admin123",
+            seasonalEnabled: true,
+            annualEvents: JSON.parse(JSON.stringify(DEFAULT_ANNUAL_EVENTS)),
+            bgmEnabled: true,
+            bgmPreset: "auto",
+            bgmVolume: 25,
+            bgmCustomUrl: "",
+            _updatedAt: 1797471718000
         };
 
         const STORAGE_CONFIG_KEY = 'ueh_dsa_standalone_config_v3';
         const STORAGE_CHAT_KEY = 'ueh_dsa_standalone_chats_v3';
         const STORAGE_THEME_KEY = 'ueh_dsa_standalone_theme_v3';
         const SHARED_SERVER_API = '/api/ueh-dsa-config';
-        // Built-in Public Cloud Relay (JSONBlob) so Admin "Lưu & Áp dụng ngay" syncs across ALL devices immediately without setup
-        const DEFAULT_CLOUD_BLOB_URL = 'https://jsonblob.com/api/jsonBlob/01938a7c-9e42-7b10-8f3a-5c2d91e40a11';
+        const DEFAULT_CLOUD_BLOB_URL = '';
 
         let cloudDb = null;
         let cloudAuth = null;
@@ -799,7 +1111,11 @@
                         ...d,
                         content: normalizeExtractedVietnameseText(d.content || '')
                     }))
-                    : []
+                    : [],
+                seasonalEnabled: typeof remoteData.seasonalEnabled === 'boolean' ? remoteData.seasonalEnabled : true,
+                annualEvents: Array.isArray(remoteData.annualEvents)
+                    ? remoteData.annualEvents
+                    : JSON.parse(JSON.stringify(DEFAULT_ANNUAL_EVENTS))
             };
             try { localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(studentConfig)); } catch (e) {}
             applyRoleUI();
@@ -929,7 +1245,7 @@
                 }
             } catch (err) {}
 
-            // 2. Always activate Built-in Zero-Config Global Cloud Relay so GitHub Pages & all devices sync immediately
+            // 2. If Built-in Cloud Relay URL is configured, sync with it
             const relayOk = await fetchFromPublicCloudRelay();
             if (relayOk) {
                 if (!cloudPollTimer) {
@@ -940,7 +1256,7 @@
                     }, 8000);
                 }
             } else {
-                updateCloudBadge('Sẵn sàng đồng bộ (Kiểm tra kết nối mạng)', false);
+                updateCloudBadge('Chưa bật đồng bộ đám mây (Dùng Google Sheet hoặc Xuất bản index.html để chia sẻ API Key)', false);
             }
         }
 
@@ -962,19 +1278,33 @@
                 const savedCfg = localStorage.getItem(STORAGE_CONFIG_KEY);
                 if (savedCfg) {
                     const parsed = JSON.parse(savedCfg);
-                    studentConfig = {
-                        ...DEFAULT_STUDENT_CONFIG,
-                        ...parsed,
-                        qaScenarios: Array.isArray(parsed.qaScenarios)
-                            ? parsed.qaScenarios
-                            : DEFAULT_STUDENT_CONFIG.qaScenarios,
-                        uploadedDocs: Array.isArray(parsed.uploadedDocs)
-                            ? parsed.uploadedDocs.map(d => ({
-                                ...d,
-                                content: normalizeExtractedVietnameseText(d.content || '')
-                            }))
-                            : []
-                    };
+                    const defaultTs = Number(DEFAULT_STUDENT_CONFIG._updatedAt || 0);
+                    const localTs = Number(parsed._updatedAt || 0);
+                    // If the published HTML file itself has newer embedded config than localStorage, prefer the published HTML config
+                    if (defaultTs > localTs && defaultTs > 0) {
+                        studentConfig = JSON.parse(JSON.stringify(DEFAULT_STUDENT_CONFIG));
+                        localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(studentConfig));
+                    } else {
+                        studentConfig = {
+                            ...DEFAULT_STUDENT_CONFIG,
+                            ...parsed,
+                            geminiApiKey: (parsed.geminiApiKey || '').trim() || DEFAULT_STUDENT_CONFIG.geminiApiKey || INTEGRATED_GEMINI_KEY || '',
+                            appsScriptUrl: (parsed.appsScriptUrl || '').trim() || DEFAULT_STUDENT_CONFIG.appsScriptUrl || INTEGRATED_APPS_SCRIPT_URL || '',
+                            qaScenarios: Array.isArray(parsed.qaScenarios)
+                                ? parsed.qaScenarios
+                                : DEFAULT_STUDENT_CONFIG.qaScenarios,
+                            uploadedDocs: Array.isArray(parsed.uploadedDocs)
+                                ? parsed.uploadedDocs.map(d => ({
+                                    ...d,
+                                    content: normalizeExtractedVietnameseText(d.content || '')
+                                }))
+                                : [],
+                            seasonalEnabled: typeof parsed.seasonalEnabled === 'boolean' ? parsed.seasonalEnabled : true,
+                            annualEvents: Array.isArray(parsed.annualEvents)
+                                ? parsed.annualEvents
+                                : JSON.parse(JSON.stringify(DEFAULT_ANNUAL_EVENTS))
+                        };
+                    }
                 }
             } catch (e) {}
 
@@ -996,7 +1326,11 @@
                                         ...d,
                                         content: normalizeExtractedVietnameseText(d.content || '')
                                     }))
-                                    : []
+                                    : [],
+                                seasonalEnabled: typeof remoteCfg.seasonalEnabled === 'boolean' ? remoteCfg.seasonalEnabled : true,
+                                annualEvents: Array.isArray(remoteCfg.annualEvents)
+                                    ? remoteCfg.annualEvents
+                                    : JSON.parse(JSON.stringify(DEFAULT_ANNUAL_EVENTS))
                             };
                             localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(studentConfig));
                         }
@@ -1325,6 +1659,7 @@
 
             renderQuickPrompts();
             renderMessagesForCurrentRole();
+            if (typeof applySeasonalSchedule === 'function') applySeasonalSchedule();
             if (window.lucide) lucide.createIcons();
         }
 
@@ -1716,6 +2051,25 @@
             document.getElementById('cfgConfirmPasscode').value = '';
             document.getElementById('cfgPasscodeError').classList.add('hidden');
 
+            const seasonalChk = document.getElementById('cfgSeasonalEnabled');
+            if (seasonalChk) seasonalChk.checked = studentConfig.seasonalEnabled !== false;
+            draftAnnualEvents = JSON.parse(JSON.stringify(studentConfig.annualEvents || DEFAULT_ANNUAL_EVENTS));
+            renderAnnualEventsList();
+            updateAdminActiveEventStatus();
+
+            const bgmChk = document.getElementById('cfgBgmEnabled');
+            if (bgmChk) bgmChk.checked = studentConfig.bgmEnabled !== false;
+            const bgmPresetEl = document.getElementById('cfgBgmPreset');
+            if (bgmPresetEl) bgmPresetEl.value = studentConfig.bgmPreset || 'auto';
+            const bgmVolEl = document.getElementById('cfgBgmVolume');
+            if (bgmVolEl) {
+                bgmVolEl.value = Number(studentConfig.bgmVolume ?? 25);
+                updateBgmVolumeLabel(bgmVolEl.value);
+            }
+            const bgmUrlEl = document.getElementById('cfgBgmCustomUrl');
+            if (bgmUrlEl) bgmUrlEl.value = studentConfig.bgmCustomUrl || '';
+            toggleCustomBgmUrlVisibility();
+
             const modal = document.getElementById('managerConfigModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1869,6 +2223,29 @@
             if (gsInput) studentConfig.appsScriptUrl = gsInput.value.trim();
             const fbInput = document.getElementById('cfgCustomFirebaseJson');
             if (fbInput) studentConfig.customFirebaseConfig = fbInput.value.trim();
+
+            const seasonalChk = document.getElementById('cfgSeasonalEnabled');
+            if (seasonalChk) studentConfig.seasonalEnabled = seasonalChk.checked;
+            studentConfig.annualEvents = (draftAnnualEvents || []).filter(ev => ev && (ev.name || '').trim());
+            previewSeasonalEvent = null;
+            userMutedSeasonal = false;
+
+            const bgmChk = document.getElementById('cfgBgmEnabled');
+            if (bgmChk) studentConfig.bgmEnabled = bgmChk.checked;
+            const bgmPresetEl = document.getElementById('cfgBgmPreset');
+            if (bgmPresetEl) studentConfig.bgmPreset = bgmPresetEl.value || 'auto';
+            const bgmVolEl = document.getElementById('cfgBgmVolume');
+            if (bgmVolEl) studentConfig.bgmVolume = Number(bgmVolEl.value || 25);
+            const bgmUrlEl = document.getElementById('cfgBgmCustomUrl');
+            if (bgmUrlEl) studentConfig.bgmCustomUrl = bgmUrlEl.value.trim();
+
+            if (!studentConfig.bgmEnabled) {
+                stopBackgroundMusic();
+            } else if (isBgmPlaying) {
+                startBackgroundMusic();
+            }
+            updateBgmButtonUI();
+
             studentConfig._updatedAt = Date.now();
 
             try { localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(studentConfig)); } catch (e) {}
@@ -1917,19 +2294,50 @@
             closeManagerConfigModal();
             applyRoleUI();
             if (cloudSaved) {
-                showToast('Đã lưu & tự động đồng bộ cho TẤT CẢ Sinh viên trên mọi thiết bị ngay lập tức!');
+                showToast('Đã lưu & tự động đồng bộ API Key + dữ liệu cho TẤT CẢ người dùng!');
             } else {
-                showToast('Đã lưu trên trình duyệt! Vui lòng kiểm tra mạng hoặc nhấn Xuất bản tệp index.html.');
+                showToast('Đã lưu trên máy này! Để mọi người dùng khác cùng dùng API Key, hãy bấm "Xuất bản tệp index.html đồng bộ" hoặc dán link Google Sheet.');
             }
         }
 
-        function publishSyncedHtmlFile() {
-            const rawHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        async function publishSyncedHtmlFile() {
+            // Ensure current form inputs (including API Key) are captured even if user didn't click Save first
+            const apiKeyInput = document.getElementById('cfgGeminiApiKey');
+            if (apiKeyInput) studentConfig.geminiApiKey = apiKeyInput.value.trim();
+            const gsInput = document.getElementById('cfgAppsScriptUrl');
+            if (gsInput) studentConfig.appsScriptUrl = gsInput.value.trim();
+            studentConfig._updatedAt = Date.now();
+            try { localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(studentConfig)); } catch (e) {}
+
+            let rawHtml = '';
+            try {
+                if (window.location.protocol.startsWith('http')) {
+                    const res = await fetch(window.location.href, { cache: 'no-store' });
+                    if (res.ok) rawHtml = await res.text();
+                }
+            } catch (e) {}
+
+            if (!rawHtml) {
+                // Fallback when running on file:// — clean transient modal/overlay states before serializing
+                const wasModalOpen = !document.getElementById('managerConfigModal')?.classList.contains('hidden');
+                if (wasModalOpen) closeManagerConfigModal();
+                const lightsBar = document.getElementById('seasonalLightsBar');
+                if (lightsBar) lightsBar.innerHTML = '';
+                const eventsList = document.getElementById('annualEventsList');
+                if (eventsList) eventsList.innerHTML = '';
+                rawHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                if (wasModalOpen) openManagerConfigModal();
+            }
+
+            const embeddedApiKey = (studentConfig.geminiApiKey || INTEGRATED_GEMINI_KEY || '').trim();
+            const embeddedScriptUrl = (studentConfig.appsScriptUrl || INTEGRATED_APPS_SCRIPT_URL || '').trim();
             const serializedConfig = JSON.stringify(studentConfig);
-            const syncedHtml = rawHtml.replace(
-                /const DEFAULT_STUDENT_CONFIG = \{[\s\S]*?\n        \};/,
-                `const DEFAULT_STUDENT_CONFIG = ${serializedConfig};`
-            );
+
+            let syncedHtml = rawHtml
+                .replace(/const INTEGRATED_GEMINI_KEY = ".*?";/, () => `const INTEGRATED_GEMINI_KEY = ${JSON.stringify(embeddedApiKey)};`)
+                .replace(/const INTEGRATED_APPS_SCRIPT_URL = ".*?";/, () => `const INTEGRATED_APPS_SCRIPT_URL = ${JSON.stringify(embeddedScriptUrl)};`)
+                .replace(/const DEFAULT_STUDENT_CONFIG = \{[\s\S]*?\n        \};/, () => `const DEFAULT_STUDENT_CONFIG = ${serializedConfig};`);
+
             const blob = new Blob([syncedHtml], { type: 'text/html;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -1937,7 +2345,7 @@
             a.download = 'index.html';
             a.click();
             URL.revokeObjectURL(url);
-            showToast('Đã tải tệp index.html đã đồng bộ sẵn dữ liệu cho Sinh viên!');
+            showToast('Đã xuất bản tệp index.html có sẵn API Key & cấu hình cho TẤT CẢ người dùng!');
         }
 
         function resetStudentConfigToDefault() {
@@ -2034,6 +2442,888 @@
             });
         }
 
+        // ==========================================
+        // SEASONAL & ANNUAL EVENT SCHEDULER ENGINE
+        // ==========================================
+        const SEASONAL_EFFECT_META = {
+            christmas: {
+                label: 'Noel (Tuyết rơi & Đèn Giáng sinh)',
+                shortName: 'Noel',
+                emoji: '🎄',
+                icon: '❄️',
+                bodyClass: 'theme-christmas',
+                lights: ['#ef4444', '#22c55e', '#facc15', '#38bdf8', '#f97316'],
+                badgeClass: 'bg-gradient-to-r from-rose-600 to-emerald-600 text-white'
+            },
+            tet: {
+                label: 'Tết Nguyên Đán (Hoa mai & Hoa đào)',
+                shortName: 'Tết',
+                emoji: '🌸',
+                icon: '🌼',
+                bodyClass: 'theme-tet',
+                lights: ['#ef4444', '#facc15', '#f97316', '#facc15'],
+                badgeClass: 'bg-gradient-to-r from-rose-600 to-amber-500 text-white'
+            },
+            newyear: {
+                label: 'Năm mới (Pháo hoa & Kim tuyến)',
+                shortName: 'Năm mới',
+                emoji: '🎉',
+                icon: '✨',
+                bodyClass: 'theme-newyear',
+                lights: ['#facc15', '#38bdf8', '#f43f5e', '#a855f7'],
+                badgeClass: 'bg-gradient-to-r from-indigo-600 to-amber-500 text-white'
+            },
+            valentine: {
+                label: 'Valentine (Trái tim bay)',
+                shortName: 'Valentine',
+                emoji: '💖',
+                icon: '💗',
+                bodyClass: 'theme-valentine',
+                lights: null,
+                badgeClass: 'bg-gradient-to-r from-pink-500 to-rose-500 text-white'
+            },
+            midautumn: {
+                label: 'Trung Thu (Đèn lồng & Sao)',
+                shortName: 'Trung Thu',
+                emoji: '🏮',
+                icon: '🌕',
+                bodyClass: 'theme-midautumn',
+                lights: ['#f59e0b', '#ef4444', '#fde047'],
+                badgeClass: 'bg-gradient-to-r from-amber-500 to-orange-600 text-white'
+            },
+            halloween: {
+                label: 'Halloween (Lá thu & Bí ngô)',
+                shortName: 'Halloween',
+                emoji: '🎃',
+                icon: '🦇',
+                bodyClass: 'theme-halloween',
+                lights: null,
+                badgeClass: 'bg-gradient-to-r from-orange-600 to-purple-700 text-white'
+            },
+            summer: {
+                label: 'Mùa Hè (Nắng vàng & Lá xanh)',
+                shortName: 'Mùa Hè',
+                emoji: '☀️',
+                icon: '🌿',
+                bodyClass: 'theme-summer',
+                lights: null,
+                badgeClass: 'bg-gradient-to-r from-sky-500 to-amber-500 text-white'
+            },
+            blossom: {
+                label: 'Sự kiện UEH / Lễ kỷ niệm (Hoa rơi)',
+                shortName: 'Sự kiện',
+                emoji: '💐',
+                icon: '🌸',
+                bodyClass: 'theme-blossom',
+                lights: null,
+                badgeClass: 'bg-gradient-to-r from-ueh-teal to-ueh-orange text-white'
+            },
+            none: {
+                label: 'Chỉ hiển thị lời chúc (Không hiệu ứng rơi)',
+                shortName: 'Thông báo',
+                emoji: '📅',
+                icon: '📅',
+                bodyClass: '',
+                lights: null,
+                badgeClass: 'bg-ueh-teal text-white'
+            }
+        };
+
+        let draftAnnualEvents = [];
+        let previewSeasonalEvent = null;
+        let userMutedSeasonal = false;
+        let seasonalAnimFrameId = null;
+        let seasonalParticles = [];
+        let currentActiveEffectKey = '';
+
+        function getLocalDateYMD(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function isDateInEventRange(now, ev) {
+            if (!ev || !ev.enabled || !ev.startDate || !ev.endDate) return false;
+            if (ev.repeatYearly) {
+                const sm = Number(ev.startDate.slice(5, 7));
+                const sd = Number(ev.startDate.slice(8, 10));
+                const em = Number(ev.endDate.slice(5, 7));
+                const ed = Number(ev.endDate.slice(8, 10));
+                if (!sm || !sd || !em || !ed) return false;
+                const curMD = (now.getMonth() + 1) * 100 + now.getDate();
+                const startMD = sm * 100 + sd;
+                const endMD = em * 100 + ed;
+                if (startMD <= endMD) {
+                    return curMD >= startMD && curMD <= endMD;
+                }
+                return curMD >= startMD || curMD <= endMD;
+            }
+            const todayStr = getLocalDateYMD(now);
+            return todayStr >= ev.startDate && todayStr <= ev.endDate;
+        }
+
+        function findActiveScheduledEvent(eventsList, now = new Date()) {
+            if (!Array.isArray(eventsList)) return null;
+            return eventsList.find(ev => isDateInEventRange(now, ev)) || null;
+        }
+
+        function renderSeasonalLights(colors) {
+            const bar = document.getElementById('seasonalLightsBar');
+            if (!bar) return;
+            if (!colors || !colors.length || userMutedSeasonal) {
+                bar.classList.add('hidden');
+                bar.innerHTML = '';
+                return;
+            }
+            const count = Math.min(28, Math.max(12, Math.floor(window.innerWidth / 52)));
+            let html = '';
+            for (let i = 0; i < count; i++) {
+                const color = colors[i % colors.length];
+                const delay = ((i % 5) * 0.35).toFixed(2);
+                html += `<span class="seasonal-light-bulb" style="background:${color};box-shadow:0 0 8px ${color};animation-delay:${delay}s;"></span>`;
+            }
+            bar.innerHTML = html;
+            bar.classList.remove('hidden');
+        }
+
+        function stopSeasonalParticles() {
+            if (seasonalAnimFrameId) {
+                cancelAnimationFrame(seasonalAnimFrameId);
+                seasonalAnimFrameId = null;
+            }
+            seasonalParticles = [];
+            currentActiveEffectKey = '';
+            const canvas = document.getElementById('seasonalEffectsCanvas');
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        function createSeasonalParticle(effect, width, height, startFromTop = false) {
+            const y = startFromTop ? -20 - Math.random() * 40 : Math.random() * height;
+            const x = Math.random() * width;
+            if (effect === 'christmas') {
+                const isCrystal = Math.random() < 0.18;
+                return {
+                    x, y,
+                    r: isCrystal ? 4 + Math.random() * 3.5 : 1.6 + Math.random() * 3.4,
+                    vy: 0.65 + Math.random() * 1.25,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    swayPhase: Math.random() * Math.PI * 2,
+                    swaySpeed: 0.015 + Math.random() * 0.02,
+                    alpha: 0.45 + Math.random() * 0.5,
+                    isCrystal,
+                    rot: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.02
+                };
+            }
+            if (effect === 'tet' || effect === 'blossom') {
+                const palette = effect === 'tet'
+                    ? ['#facc15', '#fde047', '#fb7185', '#f43f5e']
+                    : ['#f472b6', '#fb7185', '#f9a8d4', '#38bdf8'];
+                return {
+                    x, y,
+                    r: 4 + Math.random() * 4.5,
+                    vy: 0.8 + Math.random() * 1.3,
+                    vx: (Math.random() - 0.35) * 0.7,
+                    swayPhase: Math.random() * Math.PI * 2,
+                    swaySpeed: 0.02 + Math.random() * 0.02,
+                    alpha: 0.65 + Math.random() * 0.3,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    rot: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.04
+                };
+            }
+            if (effect === 'newyear') {
+                const palette = ['#facc15', '#38bdf8', '#f43f5e', '#a855f7', '#34d399', '#fb923c'];
+                return {
+                    x, y,
+                    r: 4 + Math.random() * 4,
+                    vy: 1.1 + Math.random() * 1.7,
+                    vx: (Math.random() - 0.5) * 1.1,
+                    swayPhase: Math.random() * Math.PI * 2,
+                    swaySpeed: 0.03 + Math.random() * 0.03,
+                    alpha: 0.7 + Math.random() * 0.3,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    rot: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.08
+                };
+            }
+            if (effect === 'valentine') {
+                const palette = ['#f43f5e', '#ec4899', '#fb7185'];
+                return {
+                    x, y,
+                    r: 5 + Math.random() * 5,
+                    vy: 0.7 + Math.random() * 1.1,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    swayPhase: Math.random() * Math.PI * 2,
+                    swaySpeed: 0.02 + Math.random() * 0.02,
+                    alpha: 0.55 + Math.random() * 0.35,
+                    color: palette[Math.floor(Math.random() * palette.length)]
+                };
+            }
+            if (effect === 'midautumn') {
+                const palette = ['#fbbf24', '#f59e0b', '#fde047', '#fb923c'];
+                return {
+                    x, y,
+                    r: 4 + Math.random() * 5,
+                    vy: 0.45 + Math.random() * 0.85,
+                    vx: (Math.random() - 0.5) * 0.4,
+                    swayPhase: Math.random() * Math.PI * 2,
+                    swaySpeed: 0.015 + Math.random() * 0.02,
+                    alpha: 0.55 + Math.random() * 0.4,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    isLantern: Math.random() < 0.35
+                };
+            }
+            if (effect === 'summer') {
+                const palette = ['#fde047', '#facc15', '#4ade80', '#38bdf8', '#fb923c'];
+                return {
+                    x, y,
+                    r: 3 + Math.random() * 4.5,
+                    vy: 0.45 + Math.random() * 0.85,
+                    vx: (Math.random() - 0.35) * 0.6,
+                    swayPhase: Math.random() * Math.PI * 2,
+                    swaySpeed: 0.018 + Math.random() * 0.02,
+                    alpha: 0.45 + Math.random() * 0.4,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    isSunMote: Math.random() < 0.55,
+                    rot: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.03
+                };
+            }
+            // halloween
+            const hPalette = ['#f97316', '#ea580c', '#a855f7', '#eab308'];
+            return {
+                x, y,
+                r: 4.5 + Math.random() * 4.5,
+                vy: 0.8 + Math.random() * 1.2,
+                vx: (Math.random() - 0.4) * 0.8,
+                swayPhase: Math.random() * Math.PI * 2,
+                swaySpeed: 0.02 + Math.random() * 0.02,
+                alpha: 0.65 + Math.random() * 0.3,
+                color: hPalette[Math.floor(Math.random() * hPalette.length)],
+                rot: Math.random() * Math.PI * 2,
+                rotSpeed: (Math.random() - 0.5) * 0.04
+            };
+        }
+
+        function startSeasonalParticles(effect, intensity = 'medium') {
+            if (!effect || effect === 'none' || userMutedSeasonal) {
+                stopSeasonalParticles();
+                return;
+            }
+            const key = `${effect}:${intensity}`;
+            if (currentActiveEffectKey === key && seasonalAnimFrameId) return;
+
+            stopSeasonalParticles();
+            currentActiveEffectKey = key;
+
+            const canvas = document.getElementById('seasonalEffectsCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const resizeCanvas = () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            };
+            resizeCanvas();
+            if (!canvas.dataset.resizeBound) {
+                window.addEventListener('resize', resizeCanvas);
+                canvas.dataset.resizeBound = '1';
+            }
+
+            const countMap = { low: 26, medium: 52, high: 86 };
+            const total = countMap[intensity] || 52;
+            seasonalParticles = Array.from({ length: total }, () =>
+                createSeasonalParticle(effect, canvas.width, canvas.height, false)
+            );
+
+            const drawCrystal = (p) => {
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.strokeStyle = `rgba(255, 255, 255, ${p.alpha})`;
+                ctx.lineWidth = 1.2;
+                for (let i = 0; i < 6; i++) {
+                    ctx.rotate(Math.PI / 3);
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(0, -p.r);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            };
+
+            const drawHeart = (p) => {
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                const s = p.r * 0.65;
+                ctx.beginPath();
+                ctx.moveTo(0, s * 0.4);
+                ctx.bezierCurveTo(-s, -s * 0.5, -s * 1.4, s * 0.6, 0, s * 1.5);
+                ctx.bezierCurveTo(s * 1.4, s * 0.6, s, -s * 0.5, 0, s * 0.4);
+                ctx.fill();
+                ctx.restore();
+            };
+
+            const step = () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const isDark = document.documentElement.classList.contains('dark');
+
+                for (let i = 0; i < seasonalParticles.length; i++) {
+                    const p = seasonalParticles[i];
+                    p.swayPhase += p.swaySpeed;
+                    p.x += p.vx + Math.sin(p.swayPhase) * 0.45;
+                    p.y += p.vy;
+                    if (p.rot !== undefined) p.rot += p.rotSpeed;
+
+                    if (p.y > canvas.height + 24 || p.x < -30 || p.x > canvas.width + 30) {
+                        seasonalParticles[i] = createSeasonalParticle(effect, canvas.width, canvas.height, true);
+                        continue;
+                    }
+
+                    if (effect === 'christmas') {
+                        if (p.isCrystal) {
+                            drawCrystal(p);
+                        } else {
+                            ctx.beginPath();
+                            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                            ctx.fillStyle = isDark
+                                ? `rgba(255, 255, 255, ${p.alpha})`
+                                : `rgba(186, 230, 253, ${Math.min(0.95, p.alpha + 0.15)})`;
+                            ctx.shadowColor = isDark ? 'rgba(255,255,255,0.65)' : 'rgba(56,189,248,0.45)';
+                            ctx.shadowBlur = 6;
+                            ctx.fill();
+                            ctx.shadowBlur = 0;
+                        }
+                    } else if (effect === 'valentine') {
+                        drawHeart(p);
+                    } else if (effect === 'newyear') {
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.rot);
+                        ctx.globalAlpha = p.alpha;
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.r, -p.r * 0.45, p.r * 2, p.r * 0.9);
+                        ctx.restore();
+                    } else if (effect === 'midautumn') {
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.globalAlpha = p.alpha;
+                        ctx.fillStyle = p.color;
+                        ctx.shadowColor = p.color;
+                        ctx.shadowBlur = 8;
+                        if (p.isLantern) {
+                            ctx.fillRect(-p.r * 0.7, -p.r, p.r * 1.4, p.r * 1.8);
+                        } else {
+                            ctx.beginPath();
+                            ctx.arc(0, 0, p.r * 0.55, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                        ctx.restore();
+                    } else if (effect === 'summer') {
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.globalAlpha = p.alpha;
+                        ctx.fillStyle = p.color;
+                        if (p.isSunMote) {
+                            ctx.shadowColor = p.color;
+                            ctx.shadowBlur = 10;
+                            ctx.beginPath();
+                            ctx.arc(0, 0, p.r * 0.75, 0, Math.PI * 2);
+                            ctx.fill();
+                        } else {
+                            ctx.rotate(p.rot || 0);
+                            ctx.beginPath();
+                            ctx.ellipse(0, 0, p.r * 1.2, p.r * 0.5, 0, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                        ctx.restore();
+                    } else {
+                        // tet, blossom, halloween petals/leaves
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.rot || 0);
+                        ctx.globalAlpha = p.alpha;
+                        ctx.fillStyle = p.color;
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                }
+                seasonalAnimFrameId = requestAnimationFrame(step);
+            };
+            seasonalAnimFrameId = requestAnimationFrame(step);
+        }
+
+        function applySeasonalSchedule() {
+            const activeEvent = previewSeasonalEvent
+                || (studentConfig.seasonalEnabled !== false
+                    ? findActiveScheduledEvent(studentConfig.annualEvents || DEFAULT_ANNUAL_EVENTS)
+                    : null);
+
+            const body = document.body;
+            Object.values(SEASONAL_EFFECT_META).forEach(m => {
+                if (m.bodyClass) body.classList.remove(m.bodyClass);
+            });
+
+            const toggleBtn = document.getElementById('seasonalToggleBtn');
+            const toggleIcon = document.getElementById('seasonalToggleIcon');
+            const toggleLabel = document.getElementById('seasonalToggleLabel');
+            const banner = document.getElementById('seasonalEventBanner');
+            const badge = document.getElementById('seasonalEventBadge');
+            const emojiEl = document.getElementById('seasonalEventEmoji');
+            const nameEl = document.getElementById('seasonalEventName');
+            const greetingEl = document.getElementById('seasonalEventGreetingText');
+            const dateTagEl = document.getElementById('seasonalEventDateTag');
+
+            if (!activeEvent) {
+                renderSeasonalLights(null);
+                stopSeasonalParticles();
+                if (toggleBtn) {
+                    toggleBtn.classList.add('hidden');
+                    toggleBtn.classList.remove('flex');
+                }
+                if (banner) banner.classList.add('hidden');
+                updateAdminActiveEventStatus();
+                return;
+            }
+
+            const meta = SEASONAL_EFFECT_META[activeEvent.effect] || SEASONAL_EFFECT_META.christmas;
+            if (meta.bodyClass && !userMutedSeasonal) {
+                body.classList.add(meta.bodyClass);
+            }
+
+            renderSeasonalLights(meta.lights);
+            startSeasonalParticles(activeEvent.effect, activeEvent.intensity || 'medium');
+
+            if (toggleBtn) {
+                toggleBtn.classList.remove('hidden');
+                toggleBtn.classList.add('flex');
+                toggleIcon.textContent = userMutedSeasonal ? '🔕' : meta.icon;
+                toggleLabel.textContent = userMutedSeasonal ? 'Đã tắt hiệu ứng' : meta.shortName;
+            }
+
+            if (banner && activeEvent.greeting && activeEvent.greeting.trim() && !userMutedSeasonal) {
+                if (badge) badge.className = `px-2 py-0.5 rounded-md font-bold text-[11px] shrink-0 shadow-sm flex items-center gap-1 ${meta.badgeClass}`;
+                if (emojiEl) emojiEl.textContent = meta.emoji;
+                if (nameEl) nameEl.textContent = activeEvent.name;
+                if (greetingEl) greetingEl.textContent = activeEvent.greeting.trim();
+                if (dateTagEl) {
+                    dateTagEl.textContent = previewSeasonalEvent
+                        ? 'Đang xem thử'
+                        : `${activeEvent.startDate.slice(5).split('-').reverse().join('/')} – ${activeEvent.endDate.slice(5).split('-').reverse().join('/')}`;
+                }
+                banner.classList.remove('hidden');
+            } else if (banner) {
+                banner.classList.add('hidden');
+            }
+
+            updateAdminActiveEventStatus();
+            if (typeof updateBgmButtonUI === 'function') updateBgmButtonUI();
+        }
+
+        function toggleUserSeasonalMute() {
+            userMutedSeasonal = !userMutedSeasonal;
+            applySeasonalSchedule();
+            showToast(userMutedSeasonal ? 'Đã tạm tắt hiệu ứng sự kiện.' : 'Đã bật lại hiệu ứng sự kiện!');
+        }
+
+        function updateAdminActiveEventStatus() {
+            const statusEl = document.getElementById('cfgActiveEventStatus');
+            const stopBtn = document.getElementById('cfgStopPreviewBtn');
+            if (!statusEl) return;
+
+            if (previewSeasonalEvent) {
+                statusEl.textContent = `Đang xem thử: ${previewSeasonalEvent.name}`;
+                if (stopBtn) stopBtn.classList.remove('hidden');
+                return;
+            }
+            if (stopBtn) stopBtn.classList.add('hidden');
+
+            const isEnabled = document.getElementById('cfgSeasonalEnabled')
+                ? document.getElementById('cfgSeasonalEnabled').checked
+                : studentConfig.seasonalEnabled !== false;
+            if (!isEnabled) {
+                statusEl.textContent = 'Đang tắt hiệu ứng theo lịch';
+                return;
+            }
+            const sourceList = (draftAnnualEvents && draftAnnualEvents.length)
+                ? draftAnnualEvents
+                : (studentConfig.annualEvents || DEFAULT_ANNUAL_EVENTS);
+            const active = findActiveScheduledEvent(sourceList);
+            statusEl.textContent = active
+                ? `Hôm nay đang chạy: ${active.name}`
+                : 'Hôm nay không có sự kiện nào';
+        }
+
+        function renderAnnualEventsList() {
+            const container = document.getElementById('annualEventsList');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const now = new Date();
+            if (!draftAnnualEvents.length) {
+                container.innerHTML = '<div class="text-center py-4 text-xs text-slate-500 dark:text-slate-400 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl">Chưa có sự kiện nào. Nhấn "Thêm sự kiện" hoặc "Nạp lịch lễ mẫu".</div>';
+                return;
+            }
+
+            const firstActiveEv = findActiveScheduledEvent(draftAnnualEvents, now);
+            draftAnnualEvents.forEach((ev, idx) => {
+                const isRunningToday = isDateInEventRange(now, ev);
+                const isPrimaryActive = firstActiveEv && firstActiveEv.id === ev.id;
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-xl border ${isPrimaryActive ? 'bg-rose-50/70 dark:bg-rose-950/25 border-rose-300 dark:border-rose-700' : isRunningToday ? 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-300 dark:border-amber-700' : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700'} space-y-2`;
+
+                const effectOptions = Object.entries(SEASONAL_EFFECT_META).map(([key, meta]) =>
+                    `<option value="${key}" ${ev.effect === key ? 'selected' : ''}>${meta.emoji} ${meta.label}</option>`
+                ).join('');
+
+                const statusBadge = isPrimaryActive
+                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-white shrink-0">Đang chạy</span>'
+                    : isRunningToday
+                        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white shrink-0" title="Đang trùng ngày với sự kiện ưu tiên ở trên">Trùng lịch</span>'
+                        : '';
+
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 flex-1 min-w-[180px]">
+                            <input type="checkbox" ${ev.enabled ? 'checked' : ''} onchange="updateAnnualEventField(${idx}, 'enabled', this.checked)" title="Bật/Tắt sự kiện này" class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500 cursor-pointer" />
+                            <input type="text" value="${escapeHtml(ev.name || '')}" oninput="updateAnnualEventField(${idx}, 'name', this.value)" placeholder="Tên sự kiện (VD: Giáng sinh Noel)" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:border-rose-500 focus:outline-none" />
+                            ${statusBadge}
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            ${idx > 0 ? `<button type="button" onclick="moveAnnualEventToTop(${idx})" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 hover:bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 transition-colors" title="Đưa lên đầu để ưu tiên chạy nếu trùng ngày">↑ Ưu tiên</button>` : ''}
+                            <button type="button" onclick="previewAnnualEvent(${idx})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 transition-colors" title="Xem thử hiệu ứng này ngay">
+                                Xem thử
+                            </button>
+                            <button type="button" onclick="removeAnnualEventRow(${idx})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10" title="Xóa sự kiện">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+                        <div>
+                            <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">Từ ngày</label>
+                            <input type="date" value="${escapeHtml(ev.startDate || '')}" onchange="updateAnnualEventField(${idx}, 'startDate', this.value)" class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:border-rose-500 focus:outline-none" />
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">Đến ngày</label>
+                            <input type="date" value="${escapeHtml(ev.endDate || '')}" onchange="updateAnnualEventField(${idx}, 'endDate', this.value)" class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:border-rose-500 focus:outline-none" />
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">Hiệu ứng</label>
+                            <select onchange="updateAnnualEventField(${idx}, 'effect', this.value)" class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:border-rose-500 focus:outline-none">
+                                ${effectOptions}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">Mật độ</label>
+                            <select onchange="updateAnnualEventField(${idx}, 'intensity', this.value)" class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:border-rose-500 focus:outline-none">
+                                <option value="low" ${ev.intensity === 'low' ? 'selected' : ''}>Nhẹ nhàng</option>
+                                <option value="medium" ${(!ev.intensity || ev.intensity === 'medium') ? 'selected' : ''}>Vừa phải</option>
+                                <option value="high" ${ev.intensity === 'high' ? 'selected' : ''}>Rực rỡ</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <label class="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300 cursor-pointer shrink-0">
+                            <input type="checkbox" ${ev.repeatYearly ? 'checked' : ''} onchange="updateAnnualEventField(${idx}, 'repeatYearly', this.checked)" class="w-3.5 h-3.5 rounded text-rose-600" />
+                            <span>Lặp lại hàng năm</span>
+                        </label>
+                        <input type="text" value="${escapeHtml(ev.greeting || '')}" oninput="updateAnnualEventField(${idx}, 'greeting', this.value)" placeholder="Lời chúc hiển thị trên thanh thông báo sự kiện (tùy chọn)..." class="flex-1 min-w-[200px] px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] focus:border-rose-500 focus:outline-none" />
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function addAnnualEventRow() {
+            const today = getLocalDateYMD(new Date());
+            draftAnnualEvents.unshift({
+                id: 'evt_' + Date.now(),
+                name: 'Sự kiện mới',
+                enabled: true,
+                startDate: today,
+                endDate: today,
+                repeatYearly: true,
+                effect: 'christmas',
+                intensity: 'medium',
+                greeting: ''
+            });
+            renderAnnualEventsList();
+            updateAdminActiveEventStatus();
+            if (typeof updateBgmButtonUI === 'function') updateBgmButtonUI();
+        }
+
+        function removeAnnualEventRow(index) {
+            draftAnnualEvents.splice(index, 1);
+            renderAnnualEventsList();
+            updateAdminActiveEventStatus();
+            if (typeof updateBgmButtonUI === 'function') updateBgmButtonUI();
+        }
+
+        function moveAnnualEventToTop(index) {
+            if (index <= 0 || index >= draftAnnualEvents.length) return;
+            const [item] = draftAnnualEvents.splice(index, 1);
+            draftAnnualEvents.unshift(item);
+            renderAnnualEventsList();
+            updateAdminActiveEventStatus();
+            showToast(`Đã đưa "${item.name || 'Sự kiện'}" lên vị trí ưu tiên số 1!`);
+        }
+
+        function updateAnnualEventField(index, field, value) {
+            if (draftAnnualEvents[index]) {
+                draftAnnualEvents[index][field] = value;
+                if (field === 'enabled' || field === 'startDate' || field === 'endDate' || field === 'repeatYearly') {
+                    renderAnnualEventsList();
+                    updateAdminActiveEventStatus();
+                }
+                if (previewSeasonalEvent && previewSeasonalEvent.id === draftAnnualEvents[index].id) {
+                    previewSeasonalEvent = JSON.parse(JSON.stringify(draftAnnualEvents[index]));
+                    applySeasonalSchedule();
+                }
+            }
+        }
+
+        function restoreDefaultAnnualEvents() {
+            draftAnnualEvents = JSON.parse(JSON.stringify(DEFAULT_ANNUAL_EVENTS));
+            renderAnnualEventsList();
+            updateAdminActiveEventStatus();
+            showToast('Đã nạp lại danh sách lịch lễ mẫu trong năm!');
+        }
+
+        function previewAnnualEvent(index) {
+            const ev = draftAnnualEvents[index];
+            if (!ev) return;
+            userMutedSeasonal = false;
+            previewSeasonalEvent = JSON.parse(JSON.stringify(ev));
+            applySeasonalSchedule();
+            showToast(`Đang xem thử hiệu ứng: ${ev.name || 'Sự kiện'}`);
+        }
+
+        function stopSeasonalPreview() {
+            previewSeasonalEvent = null;
+            applySeasonalSchedule();
+            showToast('Đã quay lại chế độ tự động theo lịch.');
+        }
+
+        // ==========================================
+        // GENTLE BACKGROUND MUSIC ENGINE (Web Audio + Custom URL)
+        // ==========================================
+        let bgmAudioCtx = null;
+        let bgmMasterGain = null;
+        let bgmLoopTimer = null;
+        let bgmCustomAudioEl = null;
+        let isBgmPlaying = false;
+        let bgmStepIndex = 0;
+
+        // Soft pentatonic/festive frequencies (Hz) for gentle music-box / ambient chords
+        const BGM_MELODIES = {
+            christmas: {
+                tempoMs: 560,
+                wave: 'sine',
+                notes: [659.25, 659.25, 659.25, 0, 659.25, 659.25, 659.25, 0, 659.25, 783.99, 523.25, 587.33, 659.25, 0, 0, 0,
+                        698.46, 698.46, 698.46, 698.46, 698.46, 659.25, 659.25, 659.25, 659.25, 587.33, 587.33, 659.25, 587.33, 0, 783.99, 0]
+            },
+            tet: {
+                tempoMs: 620,
+                wave: 'triangle',
+                notes: [523.25, 587.33, 659.25, 783.99, 880.00, 783.99, 659.25, 0,
+                        587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 440.00, 0]
+            },
+            summer: {
+                tempoMs: 680,
+                wave: 'sine',
+                notes: [523.25, 659.25, 783.99, 987.77, 783.99, 659.25, 587.33, 0,
+                        440.00, 523.25, 659.25, 783.99, 659.25, 523.25, 493.88, 0]
+            },
+            halloween: {
+                tempoMs: 700,
+                wave: 'triangle',
+                notes: [440.00, 523.25, 493.88, 440.00, 392.00, 440.00, 329.63, 0,
+                        440.00, 523.25, 587.33, 523.25, 493.88, 392.00, 440.00, 0]
+            },
+            lofi: {
+                tempoMs: 760,
+                wave: 'sine',
+                notes: [392.00, 493.88, 587.33, 659.25, 587.33, 493.88, 440.00, 0,
+                        349.23, 440.00, 523.25, 659.25, 523.25, 440.00, 392.00, 0]
+            }
+        };
+
+        function resolveEffectiveBgmPreset(presetOverride) {
+            const preset = presetOverride || studentConfig.bgmPreset || 'auto';
+            if (preset !== 'auto') return preset;
+            const activeEv = previewSeasonalEvent
+                || (studentConfig.seasonalEnabled !== false
+                    ? findActiveScheduledEvent(studentConfig.annualEvents || DEFAULT_ANNUAL_EVENTS)
+                    : null);
+            if (!activeEv) return 'lofi';
+            if (activeEv.effect === 'christmas') return 'christmas';
+            if (activeEv.effect === 'tet' || activeEv.effect === 'newyear') return 'tet';
+            if (activeEv.effect === 'summer') return 'summer';
+            if (activeEv.effect === 'halloween') return 'halloween';
+            return 'lofi';
+        }
+
+        function playGentleNote(freq, wave, vol) {
+            if (!freq || !bgmAudioCtx || !bgmMasterGain) return;
+            const now = bgmAudioCtx.currentTime;
+            const osc = bgmAudioCtx.createOscillator();
+            const noteGain = bgmAudioCtx.createGain();
+            osc.type = wave || 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+
+            const peak = Math.max(0.01, Math.min(0.18, (vol / 100) * 0.16));
+            noteGain.gain.setValueAtTime(0.0001, now);
+            noteGain.gain.exponentialRampToValueAtTime(peak, now + 0.06);
+            noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+
+            osc.connect(noteGain);
+            noteGain.connect(bgmMasterGain);
+            osc.start(now);
+            osc.stop(now + 1.0);
+        }
+
+        function startBackgroundMusic(presetOverride, volumeOverride, customUrlOverride) {
+            stopBackgroundMusic(true);
+
+            const rawPreset = presetOverride || studentConfig.bgmPreset || 'auto';
+            const volume = Number(volumeOverride ?? studentConfig.bgmVolume ?? 25);
+            const customUrl = (customUrlOverride ?? studentConfig.bgmCustomUrl ?? '').trim();
+
+            if (rawPreset === 'custom' && customUrl) {
+                if (!bgmCustomAudioEl) {
+                    bgmCustomAudioEl = new Audio();
+                    bgmCustomAudioEl.loop = true;
+                }
+                bgmCustomAudioEl.src = customUrl;
+                bgmCustomAudioEl.volume = Math.max(0.02, Math.min(1, volume / 100));
+                bgmCustomAudioEl.play().then(() => {
+                    isBgmPlaying = true;
+                    updateBgmButtonUI();
+                }).catch(() => {
+                    isBgmPlaying = false;
+                    updateBgmButtonUI();
+                    showToast('Không thể phát link nhạc này. Hãy kiểm tra URL MP3/OGG.');
+                });
+                return;
+            }
+
+            const effectivePreset = resolveEffectiveBgmPreset(rawPreset);
+            const melody = BGM_MELODIES[effectivePreset] || BGM_MELODIES.lofi;
+
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            if (!bgmAudioCtx) {
+                bgmAudioCtx = new AudioCtx();
+                bgmMasterGain = bgmAudioCtx.createGain();
+                bgmMasterGain.connect(bgmAudioCtx.destination);
+            }
+            if (bgmAudioCtx.state === 'suspended') {
+                bgmAudioCtx.resume().catch(() => {});
+            }
+
+            isBgmPlaying = true;
+            bgmStepIndex = 0;
+            updateBgmButtonUI();
+
+            const tick = () => {
+                if (!isBgmPlaying) return;
+                const note = melody.notes[bgmStepIndex % melody.notes.length];
+                playGentleNote(note, melody.wave, volume);
+                bgmStepIndex++;
+            };
+            tick();
+            bgmLoopTimer = setInterval(tick, melody.tempoMs);
+        }
+
+        function stopBackgroundMusic(keepBtnState = false) {
+            if (bgmLoopTimer) {
+                clearInterval(bgmLoopTimer);
+                bgmLoopTimer = null;
+            }
+            if (bgmCustomAudioEl) {
+                try { bgmCustomAudioEl.pause(); } catch (e) {}
+            }
+            isBgmPlaying = false;
+            if (!keepBtnState) updateBgmButtonUI();
+        }
+
+        function toggleBackgroundMusic() {
+            if (isBgmPlaying) {
+                stopBackgroundMusic();
+                showToast('Đã tắt nhạc nền.');
+            } else {
+                startBackgroundMusic();
+                showToast('Đang phát nhạc nền nhẹ nhàng 🎵');
+            }
+        }
+
+        function previewBackgroundMusic() {
+            if (isBgmPlaying) {
+                stopBackgroundMusic();
+                showToast('Đã dừng nghe thử nhạc nền.');
+                return;
+            }
+            const preset = document.getElementById('cfgBgmPreset')?.value || 'auto';
+            const vol = Number(document.getElementById('cfgBgmVolume')?.value || 25);
+            const url = document.getElementById('cfgBgmCustomUrl')?.value || '';
+            startBackgroundMusic(preset, vol, url);
+            showToast('Đang nghe thử nhạc nền 🎵');
+        }
+
+        function updateBgmVolumeLabel(val) {
+            const lbl = document.getElementById('cfgBgmVolumeLabel');
+            if (lbl) lbl.textContent = `${val}%`;
+            if (bgmCustomAudioEl && isBgmPlaying) {
+                bgmCustomAudioEl.volume = Math.max(0.02, Math.min(1, Number(val) / 100));
+            }
+        }
+
+        function toggleCustomBgmUrlVisibility() {
+            const preset = document.getElementById('cfgBgmPreset')?.value;
+            const wrap = document.getElementById('cfgBgmCustomUrlWrap');
+            if (!wrap) return;
+            if (preset === 'custom') {
+                wrap.classList.remove('hidden');
+            } else {
+                wrap.classList.add('hidden');
+            }
+        }
+
+        function updateBgmButtonUI() {
+            const btn = document.getElementById('bgmToggleBtn');
+            const icon = document.getElementById('bgmToggleIcon');
+            const label = document.getElementById('bgmToggleLabel');
+            if (!btn) return;
+            if (studentConfig.bgmEnabled === false) {
+                btn.classList.add('hidden');
+                btn.classList.remove('flex');
+                return;
+            }
+            btn.classList.remove('hidden');
+            btn.classList.add('flex');
+            if (isBgmPlaying) {
+                icon.textContent = '🎶';
+                label.textContent = 'Đang phát';
+                btn.classList.add('ring-2', 'ring-ueh-teal/40');
+            } else {
+                icon.textContent = '🎵';
+                label.textContent = 'Nhạc nền';
+                btn.classList.remove('ring-2', 'ring-ueh-teal/40');
+            }
+        }
+
         async function initApp() {
             dismissExternalLoadingOverlays();
             try {
@@ -2046,6 +3336,9 @@
             await loadStandaloneState();
             applyRoleUI();
             await initSharedCloudSync();
+
+            // Re-check annual event schedule every 60s so day transitions update automatically
+            setInterval(applySeasonalSchedule, 60000);
 
             const params = new URLSearchParams(window.location.search);
             if (params.get('admin') === '1') {
